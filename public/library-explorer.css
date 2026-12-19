@@ -138,3 +138,25 @@
  .lex:not(.lex-tuning) .lex-stage{height:62px}
  .lex-meta{margin:0}
 }
+
+/* Fallbacks are intentionally local and only requested within the Character Explorer. */
+@font-face{font-family:"UI Noto Symbols";src:url("./asset-catalogs/fonts/Noto-Symbols.woff") format("woff");font-display:swap}
+@font-face{font-family:"UI Noto Symbols 2";src:url("./asset-catalogs/fonts/Noto-Symbols2.woff") format("woff");font-display:swap}
+@font-face{font-family:"UI Noto Math";src:url("./asset-catalogs/fonts/Noto-Math.woff") format("woff");font-display:swap}
+@font-face{font-family:"UI Terminal Glyphs";src:url("./open-typefaces/dejavu-sans-mono.woff") format("woff");font-display:swap;unicode-range:U+2500-259F,U+2800-28FF}
+.lex[data-kind=characters]{
+ --lex-symbol-font:"UI Terminal Glyphs","UI Noto Symbols","UI Noto Symbols 2","UI Noto Math",system-ui,sans-serif;
+}
+.lex[data-kind=characters] :is(.lex-sample span,.lex-stage div,.lex-rail i){
+ font-family:var(--lex-font),var(--lex-symbol-font);
+}
+.lex-flag{
+ display:block;flex:none;aspect-ratio:4/3;padding:0;width:var(--flag-width,1.35em);min-width:0;min-height:0;
+ background-image:url("./asset-catalogs/flag-atlas.webp");background-repeat:no-repeat;
+ background-position:var(--flag-x) var(--flag-y);background-size:var(--flag-cols) var(--flag-rows);
+ border-radius:5%;box-shadow:0 0 0 1px #25231f26;
+}
+.lex-sample span.lex-flag{display:block;flex:none;padding:0;min-height:0}
+.lex-rail .lex-flag{--flag-width:17px}
+.lex-stage .lex-flag{--flag-width:1.55em}
+@media(max-width:380px){.lex-sort .lex-mobile{overflow:hidden;text-overflow:ellipsis}}

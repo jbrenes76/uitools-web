@@ -1,4 +1,5 @@
 // UI Tools: independent assets dialog, no runtime CDN or executable SVG.
+import {emojiRegion,emojiFacets} from "./emoji-design.mjs";
 const SVG = "http://www.w3.org/2000/svg";
 const PAGE_SIZE = 32;
 export const CATALOG_URLS = {
@@ -114,17 +115,23 @@ export function buildEntries(kind,data){
   if(!Array.isArray(data?.items)||!Array.isArray(data?.groups))throw new Error("Invalid emoji catalog");
   const items=data.items.map(([glyph,label,group,sub])=>{
     const subgroup=data.subgroups[sub];
-    const codes=codepoints(glyph);
-    return {glyph,label,category:data.groups[group],subgroup,codes,skinTone:/[\u{1F3FB}-\u{1F3FF}]/u.test(glyph),
-      find:normalize([label,subgroup,data.groups[group],codes.join(" "),glyph].join(" "))};
+    const codes=codepoints(glyph),region=emojiRegion(glyph);
+    return {glyph,label,category:data.groups[group],subgroup,codes,region,skinTone:/[\u{1F3FB}-\u{1F3FF}]/u.test(glyph),
+      find:normalize([label,subgroup,data.groups[group],region??"",codes.join(" "),glyph].join(" "))};
   });
   return {items,version:data.version};
 }
 export function searchEntries(items, query, {category="",hideSkinTones=false}={}){
   const words=normalize(query).split(/\s+/).filter(Boolean);
   const code=String(query).trim().match(/^(?:U\+)?([0-9A-F]{4,6})$/i);
+  const inCategory=item=>!category || (Object.hasOwn(emojiFacets,category)?emojiFacets[category](item):item.category===category);
+  const region=String(query).trim().toLowerCase();
+  if(/^[a-z]{2}(?:-[a-z]{3})?$/.test(region)){
+    const exact=items.find(item=>item.region===region&&inCategory(item));
+    if(exact)return [exact];
+  }
   return items.filter(item=>{
-    if(category && item.category!==category)return false;
+    if(!inCategory(item))return false;
     if(hideSkinTones&&!String(query).includes(item.glyph??"\u0000")&&item.skinTone)return false;
     if(code&&item.codes?.includes(code[1].toUpperCase()))return true;
     return words.every(word=>item.find.includes(word));

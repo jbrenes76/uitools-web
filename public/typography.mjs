@@ -1,5 +1,6 @@
 // UI Tools typography studio. Catalog metadata is a compact snapshot of the
-// public Google Fonts directory; no font binaries or Google API key are bundled.
+// public Google Fonts directory plus a small separate set of open web fonts.
+import {OPEN_TYPEFACES, bundledFontCSS} from "./open-typefaces.mjs";
 const catalogs=new URL("./fonts-catalog.json",import.meta.url);
 const CATEGORIES=["Sans Serif","Serif","Display","Handwriting","Monospace"];
 const SCRIPT_NAMES=["Latin","Extended Latin","Cyrillic","Greek","Arabic","Hebrew","Devanagari","Japanese","Korean","Simplified Chinese","Traditional Chinese","Vietnamese","Thai","Bengali"];
@@ -83,7 +84,7 @@ function googleFamily(entry){
 }
 /** Return one CSS2 request URL for the selected families (no network request). */
 export function cssUrlsFor(entries){
- const unique=[...new Map(entries.filter(f=>f&&!f.system&&!f.same).map(f=>[f.name,f])).values()];
+ const unique=[...new Map(entries.filter(f=>f&&!f.system&&!f.same&&!f.bundled).map(f=>[f.name,f])).values()];
  if(!unique.length)return [];
  return ["https://fonts.googleapis.com/css2?"+unique.map(f=>"family="+googleFamily(f)).join("&")+"&display=swap"];
 }
@@ -92,13 +93,15 @@ function stackFor(font){
 }
 function resolved(picks){
  const inline=picks.inline.same?picks.body:picks.inline;
- return {fontHeading:stackFor(picks.head),fontBody:stackFor(picks.body),fontInline:stackFor(inline),fontCssUrls:cssUrlsFor([picks.head,picks.body,inline])};
+ const entries=[picks.head,picks.body,inline];
+ return {fontHeading:stackFor(picks.head),fontBody:stackFor(picks.body),fontInline:stackFor(inline),
+  fontCssUrls:cssUrlsFor(entries),fontBundled:[...new Set(entries.map(f=>f.bundled).filter(Boolean))]};
 }
 // The two surfaces share catalog metadata, pairing recipes and the export logic.
 export {CATEGORIES, SCRIPT_NAMES, ROLES, SYSTEM, SAME, PAIRS, stackFor, resolved};
 export async function fontLibrary(){
- try {return {entries:[...SYSTEM,...await loadCatalog()],complete:true};}
- catch {return {entries:[...SYSTEM,...rowsToEntries(STARTER)],complete:false};}
+ try {return {entries:[...SYSTEM,...await loadCatalog(),...OPEN_TYPEFACES],complete:true};}
+ catch {return {entries:[...SYSTEM,...rowsToEntries(STARTER),...OPEN_TYPEFACES],complete:false};}
 }
 const build=(doc,tag,text,classes)=>{
  const n=doc.createElement(tag);if(text!=null)n.textContent=text;if(classes)n.className=classes;return n;
@@ -114,11 +117,12 @@ export function initTypography({container,onChange,scalePanel}){
  const defaults=()=>({head:SYSTEM[1],body:SYSTEM[1],inline:SAME});
  const mountId=++mountCount;
  let role="head", staged=defaults(), active=defaults(), link=null, pendingLink=null, browserFontURL="", needsRetry=false;
- let families=rowsToEntries(STARTER), count=18, requested=false;
+ let families=[...rowsToEntries(STARTER),...OPEN_TYPEFACES], count=18, requested=false;
  let sourceState="Starter and system fonts are ready.";
  let tabName="search";
  const root=node("div",null,"tt-root");
  const style=node("style",STYLE);root.append(style);
+ const bundledStyle=node("style");doc.head.append(bundledStyle);
  const tabs=node("div",null,"tt-tabs");tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Typography options");root.append(tabs);
  const panels={};
  const names=[["search","Font search"],["pair","Pairings"],...(scalePanel?[["scale","Type scale"]]:[]),["guide","Guide"]];
@@ -147,16 +151,16 @@ export function initTypography({container,onChange,scalePanel}){
  const clear=button("Use system defaults");
  const inspect=button("Preview font pairing");
  const specimen=node("iframe",null,"tt-specimen");
- specimen.title="Independent preview of selected fonts";specimen.setAttribute("sandbox","");specimen.hidden=true;
+ specimen.title="Independent preview of selected fonts";specimen.setAttribute("sandbox","allow-same-origin");specimen.hidden=true;
  actions.append(apply,inspect,clear);
- const foot=node("p","The font preview is separate from the sample page. Google font files are requested only when you preview or apply a font; local fallbacks remain available.","tt-help");
+ const foot=node("p","The font preview is separate from the sample page. Font files are requested only when you preview or apply a font; fallback fonts remain available.","tt-help");
  const linkNote=node("a","View Google Fonts and licenses","tt-source");linkNote.href="https://fonts.google.com/";linkNote.target="_blank";linkNote.rel="noopener noreferrer";
  panels.search.append(filters,countLabel,results,more,stack,actions,specimen,foot,linkNote);
  function beginnings(){
   if(requested)return;
   requested=true;sourceState="Loading the Google Fonts catalog…";renderResults();
   loadCatalog().then(full=>{
-   families=full;sourceState=full.length.toLocaleString("en-US")+" Google Fonts families";renderResults();
+   families=[...full,...OPEN_TYPEFACES];sourceState=full.length.toLocaleString("en-US")+" Google Fonts families + "+OPEN_TYPEFACES.length+" more open families";renderResults();
   }).catch(()=>{
    sourceState="Full catalog unavailable. Starter and system fonts are still available.";renderResults();
   });
@@ -179,7 +183,7 @@ export function initTypography({container,onChange,scalePanel}){
   for(const f of found.slice(0,count)){
    const b=button(f.name,"tt-font");
    b.setAttribute("aria-pressed",String(staged[role].name===f.name));
-   const description=f.same?"Inherit":f.system?"Local":CATEGORIES[f.category];
+   const description=f.same?"Inherit":f.system?"Local":f.bundled?"Open library":CATEGORIES[f.category];
    b.append(node("small",description));
    b.addEventListener("click",()=>{
     staged[role]=f;renderPicks();
@@ -232,14 +236,14 @@ export function initTypography({container,onChange,scalePanel}){
   const safeStack=(value)=>/^[\p{L}\p{N} ,'"_-]+$/u.test(value)?value:"system-ui, sans-serif";
   const url=props.fontCssUrls[0]??"";
   const styleLink=/^https:\/\/fonts\.googleapis\.com\/css2\?[a-z0-9%&=+:;@.,_-]+$/i.test(url)?'<link rel="stylesheet" href="'+url.replaceAll("&","&amp;")+'">':"";
-  specimen.srcdoc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styleLink+'<style>body{margin:.75rem;color:#251e18;background:#fffdf8;font:15px/1.45 '+safeStack(props.fontBody)+'}h1{margin:.3rem 0;font:650 1.65rem/1.08 '+safeStack(props.fontHeading)+'}p{margin:.4rem 0}.inline{font-family:'+safeStack(props.fontInline)+';border:1px solid #d9d0c3;border-radius:4px;padding:.1em .3em}</style></head><body><h1>Good ideas need room.</h1><p>A short paragraph shows the rhythm of this pairing. Try reading it at a normal pace.</p><p><span class="inline">Inline label · 123</span></p></body></html>';
+  specimen.srcdoc='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styleLink+'<style>'+bundledFontCSS(props.fontBundled)+'\nbody{margin:.75rem;color:#251e18;background:#fffdf8;font:15px/1.45 '+safeStack(props.fontBody)+'}h1{margin:.3rem 0;font:650 1.65rem/1.08 '+safeStack(props.fontHeading)+'}p{margin:.4rem 0}.inline{font-family:'+safeStack(props.fontInline)+';border:1px solid #d9d0c3;border-radius:4px;padding:.1em .3em}</style></head><body><h1>Good ideas need room.</h1><p>A short paragraph shows the rhythm of this pairing. Try reading it at a normal pace.</p><p><span class="inline">Inline label · 123</span></p></body></html>';
   specimen.hidden=false;status.textContent="Previewing the staged fonts here. The sample page is unchanged.";
  }
  inspect.addEventListener("click",showSpecimen);
  function commit(){
   active={...staged};needsRetry=false;const props=resolved(active);
   status.textContent="Applied to the sample page.";
-  syncFontLink(props.fontCssUrls[0]??"");onChange(props);renderPicks();
+  syncFontLink(props.fontCssUrls[0]??"");bundledStyle.textContent=bundledFontCSS(props.fontBundled);onChange(props);renderPicks();
  }
  apply.addEventListener("click",commit);
  clear.addEventListener("click",()=>{staged=defaults();commit();renderResults()});
@@ -287,9 +291,9 @@ export function initTypography({container,onChange,scalePanel}){
   },
   reset({notify=false}={}){
    staged=defaults();active=defaults();needsRetry=false;role="head";rolePicker.value=role;search.value="";cat.value="";script.value="";count=18;
-   syncFontLink("");specimen.hidden=true;specimen.removeAttribute("srcdoc");status.textContent="System fonts restored.";renderResults();renderPicks();
+   syncFontLink("");bundledStyle.textContent="";specimen.hidden=true;specimen.removeAttribute("srcdoc");status.textContent="System fonts restored.";renderResults();renderPicks();
    if(notify)onChange(resolved(active));
   },
-  destroy(){if(pendingLink)pendingLink.remove();if(link)link.remove();root.remove()},
+  destroy(){if(pendingLink)pendingLink.remove();if(link)link.remove();bundledStyle.remove();root.remove()},
  };
 }

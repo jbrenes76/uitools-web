@@ -1,3 +1,4 @@
+import {bundledFontCSS} from "./open-typefaces.mjs";
 import {layoutCSS} from "./layout-presets.mjs";
 import {graphicPatterns} from "./graphic-patterns.mjs";
 import {organicPatterns} from "./organic-patterns.mjs";
@@ -166,6 +167,7 @@ export function sheet(s){
    // Export only the exact Google Fonts CSS endpoint. CSS quoting prevents code injection.
    if(typeof url==="string"&&/^https:\/\/fonts\.googleapis\.com\/css2\?[a-z0-9%&=+:;@.,_-]+$/i.test(url))blocks.push('@import url('+JSON.stringify(url)+');');
  }
+ const bundled=bundledFontCSS(roles.fontBundled,{absolute:true});if(bundled)blocks.push(bundled);
  const stack=(value,fallback)=>typeof value==="string"&&/^[\p{L}\p{N} ,'"_-]+$/u.test(value)?value:fallback;
  const base=fonts[s.font]??fonts.editorial, body=stack(roles.fontBody,base), heading=stack(roles.fontHeading,base), inline=stack(roles.fontInline,base);
  const padding=s.gutter??32, spacing=s.spacing??16, frame=({fluid:"100%",contained:"960px",narrow:"680px"})[s.frame]??"100%", align=s.align==="center"?"center":"left";

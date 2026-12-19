@@ -1,6 +1,8 @@
 // Asset views are independent of the live design. All catalog data stays local.
 import {CATALOG_URLS,buildEntries,searchEntries,previewIcon,makeIconSvg} from "./asset-explorers.mjs";
-import {characters,findCharacters} from "./explorer-additions.mjs";
+import {matchCharacters} from "./character-search.mjs";
+import {editorFlag} from "./flag-preview.mjs";
+import {emojiFacets} from "./emoji-design.mjs";
 
 const paths={
  all:"M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z",
@@ -21,12 +23,16 @@ const amount=n=>n.toLocaleString("en");
 const keyOf=item=>item.glyph??item.name;
 const label=item=>item.label??item.name;
 const caps=str=>str.charAt(0).toUpperCase()+str.slice(1);
-const symbol=item=>["00A0","202F"].includes(item.hex)?"␣":item.glyph;
+const symbol=item=>/^(?:00A0|202F|2800|200[0-9A]|205F)$/.test(item.hex)?"␣":item.glyph;
+const glyphArt=(holder,item)=>{
+ const flag=editorFlag(item);
+ if(flag)holder.replaceChildren(flag);else holder.textContent=symbol(item);
+};
 const code=(item,html=false)=>(item.codes??[item.hex]).map(s=>html?"&#x"+s+";":"U+"+s).join(html?"":" ");
 const catalogCache=new Map();
 
 async function catalogFor(kind){
- if(kind==="characters")return {items:characters};
+ if(kind==="characters")return import("./character-data.mjs").then(module=>({items:module.characters}));
  if(!catalogCache.has(kind)){
   catalogCache.set(kind,fetch(CATALOG_URLS[kind]).then(res=>{
    if(!res.ok)throw new Error("Catalog unavailable");
@@ -37,8 +43,7 @@ async function catalogFor(kind){
 }
 export function libraryMatches(kind,items,query,{category="",tones=false}={}){
  if(kind==="characters"){
-  const allowed=new Set(findCharacters(query,category));
-  return items.filter(x=>allowed.has(x));
+  return matchCharacters(items,query,category);
  }
  return searchEntries(items,query,{category,hideSkinTones:kind==="emoji"&&!tones});
 }
@@ -59,7 +64,7 @@ function template(kind){
    <h4>Collections</h4><div class="lex-cats"></div>
  </nav>
  <section class="lex-browser" aria-label="Browse ${kind}">
-   <div class="lex-query"><label>${icon("search")}<input type="search" placeholder="Search ${kind}…" aria-label="Search ${kind}" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+   <div class="lex-query"><label>${icon("search")}<input type="search" placeholder="${icons?"Search icons…":emoji?"Try Dominican Republic, DO, arrows…":"Try box drawing, ≈, or U+2192…"}" aria-label="Search ${kind}" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
     ${button("shuffle","Shuffle "+kind,"shuffle","Shuffle")}</div>
    <div class="lex-sort"><h3></h3><select aria-label="Collection" class="lex-mobile"></select><span role="status"></span>
      <select aria-label="Sort ${kind}" class="lex-order"><option value="featured">Featured</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></div>
@@ -79,10 +84,10 @@ function template(kind){
      <label class="lex-decorative"><input type="checkbox" checked> Decorative SVG</label>
      <div class="lex-example"><span>Actual size</span><div></div></div>`:
      `<div class="lex-ranges">${range("size","Preview size",24,144,1,100)}
-      ${!emoji?'<label>Typeface<select aria-label="Preview font"><option value="studio">Composer inline</option><option value="system-ui">System sans</option><option value="Georgia, serif">Georgia</option><option value="ui-monospace, monospace">Monospace</option></select></label>':""}</div>
+      ${!emoji?'<label>Typeface<select aria-label="Preview font"><option value="symbols">Open symbol fonts</option><option value="studio">Composer inline</option><option value="system-ui">System sans</option><option value="Georgia, serif">Georgia</option><option value="ui-monospace, monospace">Monospace</option></select></label>':""}</div>
       ${hexRow("unicode","Unicode")}${hexRow("html","HTML")}`}
     <div class="lex-exports">${icons?button("download","Download SVG","download","Download SVG"):""}${button("copy",copy,"copy",copy)}</div>
-    <p class="lex-credit">${icons?'<a href="https://lucide.dev/">Lucide</a> · <a href="./asset-catalogs/LICENSE-lucide.txt">ISC / Feather notices</a>':emoji?'<a href="https://unicode.org/reports/tr51/">Unicode Emoji</a> · <a href="./asset-catalogs/LICENSE-unicode.txt">Unicode license</a>. Appearance varies by device.':'Copied text uses the font of its destination.'}</p>
+    <p class="lex-credit">${icons?'<a href="https://lucide.dev/">Lucide</a> · <a href="./asset-catalogs/LICENSE-lucide.txt">ISC / Feather notices</a>':emoji?'<a href="https://unicode.org/reports/tr51/">Unicode Emoji</a> · <a href="./asset-catalogs/LICENSE-unicode.txt">Unicode license</a>. Country and region previews: <a href="https://github.com/lipis/flag-icons">Flag Icons</a> (<a href="./asset-catalogs/LICENSE-flags.txt">MIT</a>). Copy gives you the Unicode emoji; its appearance depends on where you paste it.':'Standard Unicode text, with local Noto web fonts for the preview (<a href="./asset-catalogs/fonts/OFL-Noto-Symbols2.txt">OFL</a>). Pasted text uses the destination’s font.'}</p>
    </div>
  </aside>
  <div class="lex-toast" role="status" hidden></div>
@@ -122,7 +127,7 @@ function renderLibrary(root,kind,font,{items,notices,version},notify){
  const $=selector=>root.querySelector(selector);
  const action=k=>$('[data-lex="'+k+'"]');
  root.innerHTML=template(kind);
- root.style.setProperty("--lex-font",font);
+ root.style.setProperty("--lex-font",kind==="characters"?"var(--lex-symbol-font)":font);
  root.querySelectorAll("a").forEach(a=>{a.target="_blank";a.rel="noopener noreferrer"});
  if(emoji)$(".lex-credit a").textContent+=" "+version;
  const grid=$(".lex-grid"),scroll=$(".lex-scroll"),search=$("[type=search]"),order=$(".lex-order");
@@ -145,7 +150,10 @@ function renderLibrary(root,kind,font,{items,notices,version},notify){
   const key=item.category??item.group;
   if(!categories.has(key))categories.set(key,item);
  }
- const filters=new Map([["all","All "+kind],["saved","Favorites"],["recent","Recently copied"],...[...categories.keys()].map(k=>[k,k])]);
+ const facets=emoji?Object.entries(emojiFacets):[];
+ for(const [name,predicate] of facets)categories.set(name,items.find(predicate));
+ const names=emoji?[...facets.map(([name])=>name),...Array.from(categories.keys()).filter(k=>!Object.hasOwn(emojiFacets,k))]:Array.from(categories.keys());
+ const filters=new Map([["all","All "+kind],["saved","Favorites"],["recent","Recently copied"],...names.map(k=>[k,k])]);
  const nav=new Map();
  for(const [id,text] of filters){
   const b=document.createElement("button");
@@ -153,7 +161,7 @@ function renderLibrary(root,kind,font,{items,notices,version},notify){
   const sample=categories.get(id);
   if(sample){
    const art=document.createElement("i");art.setAttribute("aria-hidden","true");
-   if(icons)art.append(previewIcon(sample,2,17));else art.textContent=symbol(sample);
+   if(icons)art.append(previewIcon(sample,2,17));else glyphArt(art,sample);
    b.append(art);
   } else b.innerHTML=icon(id==="saved"?"heart":id);
   const name=document.createElement("span");name.textContent=text;
@@ -165,7 +173,7 @@ function renderLibrary(root,kind,font,{items,notices,version},notify){
   const totals=new Map();
   for(const item of items){
    if(emoji&&!skin.checked&&item.skinTone)continue;
-   for(const id of ["all",item.category??item.group])totals.set(id,(totals.get(id)||0)+1);
+   for(const id of ["all",item.category??item.group,...facets.filter(([,has])=>has(item)).map(([id])=>id)])totals.set(id,(totals.get(id)||0)+1);
   }
   totals.set("saved",saved.size);totals.set("recent",recent.length);
   for(const [id,b] of nav)b.querySelector("small").textContent=amount(totals.get(id)||0);
@@ -178,18 +186,18 @@ function renderLibrary(root,kind,font,{items,notices,version},notify){
   $(".lex-meta h3").textContent=title;
   $(".lex-meta h3").title=title;
   $(".lex-meta small").textContent=item.category??item.group;
-  $(".lex-top span").textContent=icons?n+" × "+n+" px":emoji?item.subgroup.replaceAll("-"," "):code(item);
+  $(".lex-top span").textContent=icons?n+" × "+n+" px":emoji?(item.region?item.region.toUpperCase()+" · ":"")+item.subgroup.replaceAll("-"," "):code(item);
   for(const input of root.querySelectorAll("[type=range]"))input.parentElement.querySelector("output").textContent=input.value+" px";
   if(icons){
    stage.replaceChildren(previewIcon(item,+weight.value,Math.min(192,n*5)));
    $(".lex-example div").replaceChildren(previewIcon(item,+weight.value,n));
   }else{
-   stage.textContent=symbol(item);stage.style.fontSize=n+"px";
+   glyphArt(stage,item);stage.style.fontSize=n+"px";
    action("unicode").querySelector("code").textContent=code(item);
    action("html").querySelector("code").textContent=code(item,true);
    if(!emoji){
     const face=$(".lex-ranges select").value;
-    root.style.setProperty("--lex-font",face==="studio"?font:face);
+    root.style.setProperty("--lex-font",face==="symbols"?"var(--lex-symbol-font)":face==="studio"?font:face);
    }
   }
   const liked=saved.has(keyOf(item));
@@ -215,7 +223,7 @@ function renderLibrary(root,kind,font,{items,notices,version},notify){
    cell.className="lex-card";cell.dataset.index=String(start+i);
    cell.innerHTML='<button type="button" class="lex-sample" data-lex="pick"><span aria-hidden="true"></span><strong></strong></button>'+button("quick","Copy","copy");
    const b=cell.firstChild,art=b.firstChild;
-   if(icons)art.append(previewIcon(item,2,29));else art.textContent=symbol(item);
+   if(icons)art.append(previewIcon(item,2,29));else glyphArt(art,item);
    b.lastChild.textContent=caps(label(item));
    b.title=caps(label(item))+(icons?"":" · "+code(item));
    b.setAttribute("aria-pressed",String(item===selected));
@@ -249,7 +257,9 @@ function renderLibrary(root,kind,font,{items,notices,version},notify){
   empty.querySelector("strong").textContent=list&&!list.length?"Nothing here yet":"No matching "+kind;
   empty.querySelector("p").textContent=list&&!list.length?(key==="saved"?"Use the heart to save a favorite.":"Your recent copies will appear here."):"Try a different name or collection.";
   for(const key of ["prev","next","shuffle"])action(key).disabled=results.length<2;
-  fill(0);pick(results[0]);
+  for(const key of ["heart","copy","unicode","html","download"])for(const b of root.querySelectorAll(`[data-lex="${key}"]`))b.disabled=!results.length;
+  fill(0);
+  if(results.length)pick(results[0]);else{selected=undefined;stage.replaceChildren();$(".lex-meta h3").textContent="Select a result";$(".lex-meta small").textContent="";$(".lex-top span").textContent="";for(const node of root.querySelectorAll(".lex-code code,.lex-example div"))node.replaceChildren();}
  }
  function change(id){
   category.value=id;search.value="";draw();

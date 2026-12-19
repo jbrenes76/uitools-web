@@ -30,3 +30,27 @@ test("Character search works within favorites and copies whitespace faithfully",
  assert.equal(libraryValue(space,"copy"),"\u00a0");
  assert.equal(libraryValue(space,"html"),"&#x00A0;");
 });
+test("The UI symbol collection has complete box, bar, and Braille primitives",()=>{
+ const counts=new Map();
+ for(const {group} of characters)counts.set(group,(counts.get(group)??0)+1);
+ assert.equal(counts.size,13);
+ assert.ok(characters.length>3500);
+ assert.equal(new Set(characters.map(c=>c.glyph)).size,characters.length);
+ assert.equal(counts.get("Box drawing"),128);
+ assert.equal(counts.get("Braille patterns"),256);
+ assert.ok(counts.get("Blocks, bars & shades")>=32);
+ assert.equal(libraryMatches("characters",characters,"&#9484;")[0].glyph,"┌");
+ assert.ok(libraryMatches("characters",characters,"triangulo",{category:"Geometric shapes"}).every(c=>c.name.includes("triangle")));
+});
+import {flags} from "../public/asset-catalogs/flag-atlas.mjs";
+test("Flag atlas covers every regional Unicode emoji, including subdivisions",()=>{
+ const {items}=load("emoji");
+ const regions=libraryMatches("emoji",items,"",{category:"Country & region flags"});
+ assert.equal(regions.length,262);
+ assert.equal(flags.size,262);
+ assert.ok(regions.every(item=>flags.has(item.region)));
+ for(const [q,e] of [["DO","🇩🇴"],["AR","🇦🇷"],["AU","🇦🇺"],["BF","🇧🇫"]])
+  assert.equal(libraryMatches("emoji",items,q)[0].glyph,e);
+ assert.deepEqual(libraryMatches("emoji",items,"gb-sct").map(e=>e.region),["gb-sct"]);
+ assert.ok(libraryMatches("emoji",items,"",{category:"Geometric shapes"}).every(e=>e.subgroup==="geometric"));
+});

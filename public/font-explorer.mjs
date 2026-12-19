@@ -1,3 +1,4 @@
+import {bundledFontCSS,bundledNotice} from "./open-typefaces.mjs";
 import {CATEGORIES, SCRIPT_NAMES, ROLES, SYSTEM, SAME, PAIRS, fontLibrary,
         stackFor, resolved, cssUrlsFor, matchFonts, normalizeText} from "./typography.mjs";
 
@@ -5,7 +6,8 @@ const sources=[
  ["all","All fonts","M3 4h18M12 4v16m-4 0h8M3 4v4m18-4v4"],
  ["saved","Favorites","M12 21 3.7 12.6C-3 5 6-1 12 6c6-7 15-1 8.3 6.6Z"],
  ["pairs","Pairings","M3 5h10M8 5v14m-3 0h6m2-9h8m-4 0v9m-2 0h4"],
- ["local","Local fonts","M2 4h20v13H2zM9 21h6m-3-4v4"]
+ ["local","Local fonts","M2 4h20v13H2zM9 21h6m-3-4v4"],
+ ["open","More open fonts","M4 7l8-4 8 4v10l-8 4-8-4V7zm0 0l8 4 8-4m-8 4v10"]
 ];
 const icons = {
  search:"M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0",
@@ -30,7 +32,7 @@ const multi=f=>[f.head,f.body,f.inline.same?f.body:f.inline];
 export function filterFontLibrary(entries,{group="all",saved=new Set(),query="",script="",style="",sort="featured"}={}){
  const q=normalizeText(query);
  const found=matchFonts(entries,{query,script,category:categories.some(([id])=>id===group)?group:""});
- return found.filter(f=>(group!=="saved"||saved.has(f.name)) && (group!=="local"||f.system)
+ return found.filter(f=>(group!=="saved"||saved.has(f.name)) && (group!=="local"||f.system) && (group!=="open"||f.bundled)
   &&(style!=="variable"||(f.regular||f.italic).includes("..")) && (style!=="italic"||f.italic))
  .sort((a,b)=>Number(normalizeText(b.name)===q)-Number(normalizeText(a.name)===q)
   ||(q?Number(normalizeText(b.name).startsWith(q))-Number(normalizeText(a.name).startsWith(q)):0)
@@ -40,9 +42,10 @@ export function filterFontLibrary(entries,{group="all",saved=new Set(),query="",
 export function fontSelectionCSS(picks){
  const f=resolved(picks);
  return [...f.fontCssUrls.map(url=>'@import url("'+url+'");'),
+  bundledFontCSS(f.fontBundled,{absolute:true}),
   'body { font-family: '+f.fontBody+'; }',
   'h1, h2, h3, h4, h5, h6 { font-family: '+f.fontHeading+'; }',
-  'code, .inline { font-family: '+f.fontInline+'; }'].join("\n");
+  'code, .inline { font-family: '+f.fontInline+'; }'].filter(Boolean).join("\n");
 }
 export function mountFontExplorer(root,{typography,onApply}){
  const doc=root.ownerDocument, win=doc.defaultView;
@@ -63,7 +66,7 @@ export function mountFontExplorer(root,{typography,onApply}){
    <div class="fx-search">
     <label>${icon("search")}<input type="search" placeholder="Search fonts…" aria-label="Search fonts" autocomplete="off"><kbd>/</kbd></label>
     ${action("filters","Filter fonts","filter")}
-    ${action("load","Load visible samples from Google Fonts","load","Load samples")}
+    ${action("load","Load visible font samples","load","Load samples")}
    </div>
    <div class="fx-subhead"><h3>All fonts</h3><select class="fx-mobile" aria-label="Font collection">${options(groups)}</select><span class="fx-count" aria-live="polite"></span>
     <select class="fx-sort" aria-label="Sort fonts"><option value="featured">Featured</option><option value="az">A to Z</option><option value="reverse">Z to A</option></select>
@@ -84,7 +87,7 @@ export function mountFontExplorer(root,{typography,onApply}){
    <div class="fx-detail">
     <div class="fx-row"><strong>Font pairing</strong>${action("reset","Restore current Composer fonts and text","reset","Reset")}</div>
     <div class="fx-choices">${ROLES.map(([key,label])=>'<button type="button" data-role="'+key+'"><span>'+label+'</span><strong></strong>'+icon("check")+'</button>').join("")}</div>
-    <div class="fx-row fx-tie"><label><input type="checkbox"> Match inline to body</label><a target="_blank" rel="noopener noreferrer">Font details &#8599;&#xfe0e;</a></div>
+    <div class="fx-row fx-tie"><label><input type="checkbox"> Match inline to body</label><a target="_blank" rel="noopener noreferrer">Font details &#8599;&#xfe0e;</a><a class="fx-license" hidden target="_blank" rel="noopener noreferrer"></a></div>
     <div class="fx-note" role="status"></div>
     <textarea class="fx-code" aria-label="Font CSS" readonly hidden></textarea>
     <div class="fx-actions">${action("copy","Copy CSS","copy","Copy CSS")}${action("apply","Apply to Composer","arrow","Apply to Composer")}</div>
@@ -106,13 +109,15 @@ export function mountFontExplorer(root,{typography,onApply}){
  // Only user-selected previews and explicit sample loading contact Google.
  function request(font){
   if(font.system||requested.has(font.name)||dead)return;
-  const link=make("link","fx-font");link.rel="stylesheet";link.href=cssUrlsFor([font])[0];
+  const link=make(font.bundled?"style":"link","fx-font");
+  if(font.bundled)link.textContent=bundledFontCSS([font.bundled]);
+  else{link.rel="stylesheet";link.href=cssUrlsFor([font])[0];}
   link.onerror=()=>{if(dead)return;failed.add(font.name);if(multi(picks).includes(font))updateNote()};
   requested.set(font.name,link);doc.head.append(link);
  }
  function updateNote(){
   const unavailable=multi(picks).some(f=>failed.has(f.name));
-  notify(!complete?"Full catalog unavailable. Showing starter and local fonts.":unavailable?"Google Fonts unavailable. Showing local fallback fonts.":showFonts?"Visible samples load from Google Fonts.":"Select a font to preview it. Unloaded samples use local fonts.");
+  notify(!complete?"Full catalog unavailable. Showing starter, open library, and local fonts.":unavailable?"Google Fonts unavailable. Showing local fallback fonts.":showFonts?"Visible samples load from Google Fonts or the open library.":"Select a font to preview it. Unloaded samples use local fonts.");
  }
  const observer=new win.IntersectionObserver(items=>{
   for(const item of items)if(showFonts&&item.isIntersecting){
@@ -128,7 +133,7 @@ export function mountFontExplorer(root,{typography,onApply}){
  function updateRail(){
   for(const button of all("[data-group]")){
    const id=button.dataset.group;setPressed(button,id===group);
-   const total=id==="all"?entries.length:id==="local"?SYSTEM.length:id==="saved"?favorites.size:id==="pairs"?pairs.length:entries.filter(f=>f.category===Number(id)).length;
+   const total=id==="all"?entries.length:id==="local"?SYSTEM.length:id==="saved"?favorites.size:id==="pairs"?pairs.length:id==="open"?entries.filter(f=>f.bundled).length:entries.filter(f=>f.category===Number(id)).length;
    button.querySelector("small").textContent=countLabel(total);
   }
   mobile.value=group;
@@ -149,7 +154,10 @@ export function mountFontExplorer(root,{typography,onApply}){
   save($('.fx-info [data-fx=save]'),f);
   $(".fx-tie input").checked=Boolean(picks.inline.same);
   const details=$(".fx-tie a");details.hidden=!!f.system;
-  if(!f.system)details.href="https://fonts.google.com/specimen/"+encodeURIComponent(f.name).replaceAll("%20","+");
+  if(!f.system)details.href=f.source??("https://fonts.google.com/specimen/"+encodeURIComponent(f.name).replaceAll("%20","+"));
+  details.textContent=f.bundled?"Upstream source ↗":"Font details ↗";
+  const license=$(".fx-license");license.hidden=!f.bundled;
+  if(f.bundled){license.href=bundledNotice(f);license.textContent=f.license+" ↗";}
   $(".fx-code").hidden=true;updateNote();
  }
  function choose(item){
@@ -172,7 +180,7 @@ export function mountFontExplorer(root,{typography,onApply}){
    const body=make("span","fx-paragraph",texts.body);
    body.style.fontFamily=fontOf(item.picks.body);preview.append(body);
   }else{
-   const tag=make("small","fx-weight",font.system?"Local":font.regular.includes("..")?"Variable":font.italic?"Italic":"Regular");
+   const tag=make("small","fx-weight",font.system?"Local":font.bundled?"Open library":font.regular.includes("..")?"Variable":font.italic?"Italic":"Regular");
    preview.append(tag);
   }
   b.append(preview,make("strong","",item.name),make("small","fx-caption",pair?[...new Set(b.fxSamples.map(f=>f.name))].join(" + "):CATEGORIES[font.category]));
@@ -283,7 +291,7 @@ export function mountFontExplorer(root,{typography,onApply}){
    case "load":
     showFonts=!showFonts;
     setPressed(loader,showFonts);loader.querySelector("span").textContent=showFonts?"Samples on":"Load samples";
-    loader.title=showFonts?"Stop loading new samples":"Load visible samples from Google Fonts";loader.setAttribute("aria-label",loader.title);
+    loader.title=showFonts?"Stop loading new samples":"Load visible font samples";loader.setAttribute("aria-label",loader.title);
     if(showFonts){for(const card of all(".fx-sample"))observer.observe(card)}else observer.disconnect();
     updateNote();break;
    case "dark":setPressed(b,$(".fx-sheet").classList.toggle("fx-dark"));break;
