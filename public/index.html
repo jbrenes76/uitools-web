@@ -15,7 +15,7 @@
 <div class="work-actions"><button type="button" id="show-tools" aria-controls="tools-nav" aria-expanded="true">Design</button>
 <button type="button" id="toggle-editor" aria-controls="editor" aria-expanded="true">Hide editor</button>
 <button type="button" id="expand-preview" aria-pressed="false">View full page</button>
-<details class="sources-menu"><summary lang="en">Inspiration Sources</summary><div class="sources-pop"><ul>
+<div class="explore-control"><button type="button" id="toggle-explore" aria-controls="explore-menu" aria-expanded="false">Explore</button><div class="explore-options" id="explore-menu"><button type="button" id="open-icons">Icon Explorer</button><button type="button" id="open-emoji">Emoji Explorer</button></div></div><button type="button" id="jump-preview" aria-controls="live-view">Preview ↓</button><details class="sources-menu"><summary lang="en">Inspiration Sources</summary><div class="sources-pop"><ul>
       <li><a href="https://it-tools.tech/">IT Tools</a><span>Navigation grouped by tool family.</span></li>
       <li><a href="https://pattern.monster/">Pattern Monster</a><span>Seamless patterns and SVG export.</span></li>
       <li><a href="https://heropatterns.com/">Hero Patterns</a><span>Vector backgrounds for the web.</span></li>
@@ -24,76 +24,97 @@
       <li><a href="https://codepen.io/">CodePen</a><span>Design and motion experiments.</span></li>
     </ul></div></details></div>
 </header>
-<main class="wrap">
+<main class="wrap"><h1 class="visually-hidden">UI Tools design studio</h1>
   <div class="studio">
     <nav class="tabs" id="tools-nav" aria-label="Design settings"><strong class="rail-title">DESIGN</strong>
         <button type="button" data-panel="type" aria-pressed="true">Typography</button><button type="button" data-panel="colors" aria-pressed="false">Colors</button><button type="button" data-panel="patterns" aria-pressed="false">Backgrounds</button><button type="button" data-panel="parts" aria-pressed="false">Components &amp; blocks</button><button type="button" data-panel="motion" aria-pressed="false">Motion</button><button type="button" data-panel="layout" aria-pressed="false">Layout</button>
     </nav>
     <section class="settings" id="editor" aria-label="Editor">
       <div id="patterns" class="panel" hidden>
-        <h2>Backgrounds without photos</h2><p>Seamless patterns made with lightweight SVG, not photos.</p>
-        <label for="search">Search patterns</label><input class="filter" id="search" type="search" placeholder="Linen, contours, waves…"><div class="swatches" id="swatches" role="group" aria-label="Patterns"></div><div class="pagination" aria-label="Pattern pages"><button type="button" id="prev">Previous</button><output id="results" aria-live="polite"></output><button type="button" id="next">Next</button></div>
+        <h2>Backgrounds</h2><p>Choose a lightweight surface and test it behind real content.</p>
+        <div class="mode-list" role="group" aria-label="Background tools"><button type="button" data-mode="bg-catalog" aria-controls="bg-catalog" aria-pressed="true">Library</button><button type="button" data-mode="bg-compare" aria-controls="bg-compare" aria-pressed="false">Compare</button><button type="button" data-mode="bg-guide" aria-controls="bg-guide" aria-pressed="false">Pattern guide</button></div><div class="mode-body" id="bg-catalog"><label for="search">Search patterns</label><input class="filter" id="search" type="search" placeholder="Linen, contours, waves…"><div class="swatches" id="swatches" role="group" aria-label="Patterns"></div><div class="pagination" aria-label="Pattern pages"><button type="button" id="prev">Previous</button><output id="results" aria-live="polite"></output><button type="button" id="next">Next</button></div>
         <label for="size">Size <output id="size-value" for="size"></output></label><input id="size" type="range" min="50" max="200" step="5" value="100">
-        <label for="strength">Intensity <output id="strength-value" for="strength"></output></label><input id="strength" type="range" min="3" max="55" value="13">
+        <label for="strength">Intensity <output id="strength-value" for="strength"></output></label><input id="strength" type="range" min="3" max="55" value="13"></div><div class="mode-body" id="bg-compare" hidden>
+  <h3>Compare two surfaces</h3><p>Try the same palette against two patterns without changing the main page.</p>
+  <label for="compare-theme">Comparison theme</label><select id="compare-theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+  <label for="compare-strength">Comparison intensity <output id="compare-strength-value" for="compare-strength">18%</output></label><input id="compare-strength" type="range" min="3" max="55" value="18">
+  <div class="pattern-compare"><div><label for="compare-a">Pattern A</label><select id="compare-a"></select><div class="compare-preview" id="compare-a-preview"><span>Reading surface</span></div><button type="button" data-apply-pattern="a">Apply A</button></div><div><label for="compare-b">Pattern B</label><select id="compare-b"></select><div class="compare-preview" id="compare-b-preview"><span>Reading surface</span></div><button type="button" data-apply-pattern="b">Apply B</button></div></div>
+  <p id="comparison-status" role="status"></p>
+  </div><div class="mode-body" id="bg-guide" hidden><div class="decision-grid"><article><h3>Quiet</h3><p>Linen, sparse dots or a fine grid. Keep intensity low when the content should lead.</p></article><article><h3>Structured</h3><p>Contours, grid and tiles give technical or editorial pages a visual rhythm.</p></article><article><h3>Expressive</h3><p>Zigzags, scales and waves work well in a narrow strip or a short hero.</p></article></div><aside class="design-tip"><b>Check the seam</b><p>Look at large and small scales in Light and Dark. Keep the reading surface opaque; a strong pattern behind small text can make it harder to read.</p></aside></div>
       </div>
       <div id="colors" class="panel" hidden>
-        <h2>Colors that read well</h2><p>Pick a palette and check the contrast against the reading surface.</p>
-        <h3>Palettes</h3><div class="palettes" id="palettes" role="group" aria-label="Palettes"></div>
+        <h2>Colors</h2><p>Build an active theme or explore a palette before applying it.</p>
+        <div class="mode-list" role="group" aria-label="Color tools"><button type="button" data-mode="colors-edit" aria-controls="colors-edit" aria-pressed="true">Theme</button><button type="button" data-mode="colors-guide" data-color-view="harmony" aria-controls="colors-guide" aria-pressed="false">Wheel</button><button type="button" data-mode="colors-guide" data-color-view="tones" aria-controls="colors-guide" aria-pressed="false">Tints</button><button type="button" data-mode="colors-check" aria-controls="colors-check" aria-pressed="false">Contrast</button><button type="button" data-mode="colors-guide" data-color-view="guide" aria-controls="colors-guide" aria-pressed="false">Guide</button></div><div class="mode-body" id="colors-edit"><h3>Palettes for both themes</h3><div class="palettes" id="palettes" role="group" aria-label="Palettes"></div>
         <h3>Active theme colors</h3><div class="color-grid">
           <label for="paper">Page <input id="paper" type="color" value="#faf8f1"></label>
           <label for="ink">Text <input id="ink" type="color" value="#201c17"></label>
           <label for="accent">Accent <input id="accent" type="color" value="#a33520"></label>
         </div>
         <div class="color-grid"><label for="tile-ink">Pattern ink <input id="tile-ink" type="color" value="#201c17"></label><label for="surface">Card surface <input id="surface" type="color" value="#faf8f1"></label></div>
-        <h3>Contrast</h3><p id="contrast" class="contrast" aria-live="polite"></p><p id="surface-contrast" class="contrast"></p><p id="button-contrast" class="contrast"></p>
+        <aside class="design-tip"><b>Start with three roles</b><p>Pick a surface, a readable text color, and one accent for action. Switch Light or Dark in the preview toolbar to edit that theme.</p></aside></div><div class="mode-body" id="colors-guide" hidden><div id="color-tools"></div></div><div class="mode-body" id="colors-check" hidden><h3>Contrast</h3><p id="contrast" class="contrast" aria-live="polite"></p><p id="surface-contrast" class="contrast"></p><p id="button-contrast" class="contrast"></p>
+          <section class="decision-card" aria-labelledby="contrast-trial-label"><h3 id="contrast-trial-label">Try two colors</h3><p>Compare a pair without changing the page.</p>
+          <div class="color-grid"><label for="trial-front">Text <input id="trial-front" type="color" value="#201c17"></label><label for="trial-back">Surface <input id="trial-back" type="color" value="#faf8f1"></label></div>
+          <p class="contrast-trial-sample" id="trial-sample">Good ideas need room.</p>
+          <p class="contrast" id="trial-score" aria-live="polite"></p>
+          <div class="mode-list compact"><button type="button" id="trial-current">Use active colors</button><button type="button" id="trial-apply">Apply this pair</button></div></section><aside class="design-tip"><b>What this checks</b><p>The ratios compare text with an opaque page or card surface and the chosen button label with its fill. They do not predict contrast over arbitrary photos or textures. <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">Read the WCAG contrast guidance</a>.</p></aside></div>
       </div>
       <div id="type" class="panel">
-        <h2>Give your text a voice</h2><p>Preview headings, navigation, and body text on the same page.</p>
-        <label for="font">Font family</label><select id="font"><option value="editorial">Editorial · Georgia</option><option value="clean">Clean · System</option><option value="mono">Technical · Monospace</option></select>
-        <label for="body-size">Body size <output id="body-size-value" for="body-size"></output></label><input id="body-size" type="range" min="14" max="23" value="17">
-        <label for="title-size">Heading size <output id="title-size-value" for="title-size"></output></label><input id="title-size" type="range" min="30" max="68" value="54">
+        <h2>Typography</h2><p>Find a type combination, then refine how it reads.</p>
+        <div id="typography-tools"></div><div class="mode-body" id="type-scale">
+        <section class="decision-card" aria-labelledby="scale-recipes"><h3 id="scale-recipes">Try a type scale</h3><p>Preview how small each step is without changing the page.</p>
+          <select id="scale-ratio" aria-label="Type scale ratio"><option value="1.125">Major second · 1.125</option><option value="1.2" selected>Minor third · 1.200</option><option value="1.25">Major third · 1.250</option><option value="1.333">Perfect fourth · 1.333</option></select>
+          <ol id="scale-steps" class="type-steps"></ol><button id="scale-use" type="button">Apply heading size</button></section>
+         <label for="body-size">Body size <output id="body-size-value" for="body-size"></output></label><input id="body-size" type="range" min="14" max="23" value="17">
+        <label for="title-size">Heading size <output id="title-size-value" for="title-size"></output></label><input id="title-size" type="range" min="24" max="68" value="54">
          <label for="line-height">Line height <output id="line-height-value" for="line-height"></output></label><input id="line-height" type="range" min="120" max="200" step="5" value="150">
          <label for="tracking">Heading tracking <output id="tracking-value" for="tracking"></output></label><input id="tracking" type="range" min="-6" max="10" value="-4">
-         <label for="weight">Heading weight <output id="weight-value" for="weight"></output></label><input id="weight" type="range" min="400" max="800" step="100" value="600">
+         <label for="weight">Heading weight <output id="weight-value" for="weight"></output></label><input id="weight" type="range" min="400" max="800" step="100" value="600"><aside class="design-tip"><b>Test a real paragraph</b><p>Increase body line height before making every line larger. A heading looks good only if it still fits when the page gets narrow.</p></aside></div>
       </div>
       <div id="parts" class="panel" hidden>
-        <h2>Components &amp; blocks</h2><p>Tweak a piece here, then insert it into the sample page.</p>
-        <label for="part">Element</label><select id="part"><option value="button">Button</option><option value="card">Card</option><option value="field">Form field</option><optgroup label="Page blocks"><option value="single">One panel</option><option value="pair">Two panels</option><option value="split">Text and visual</option></optgroup></select>
-        <label for="radius">Corner radius <output id="radius-value" for="radius"></output></label><input id="radius" type="range" min="0" max="36" value="10">
-        <div id="part-sample" class="part-sample" aria-label="Component preview"></div><div class="insert-actions"><button type="button" class="primary" id="insert-part">Insert into page</button><button type="button" id="copy-part">Copy HTML</button></div><p id="insert-status" role="status"></p>
+        <h2>Components &amp; blocks</h2><p>Try a single element or a reusable section before inserting it.</p>
+        <div class="mode-list" role="group" aria-label="Canvas element groups"><button type="button" data-mode="elements" aria-controls="elements" aria-pressed="true">Components</button><button type="button" data-mode="blocks" aria-controls="blocks" aria-pressed="false">Blocks</button></div><div class="mode-body" id="elements"><label for="part">Component</label><select id="part"><option value="button">Button</option><option value="card">Card</option><option value="field">Form field</option></select></div><div class="mode-body" id="blocks" hidden><label for="block-part">Page block</label><select id="block-part"><option value="single">One panel</option><option value="pair">Two panels</option><option value="split">Text and visual</option></select></div><div class="mode-body"><label for="radius">Corner radius <output id="radius-value" for="radius"></output></label><input id="radius" type="range" min="0" max="36" value="10">
+        <div id="part-sample" class="part-sample" aria-label="Component preview"></div><div class="insert-actions"><button type="button" class="primary" id="insert-part">Insert into page</button><button type="button" id="copy-part">Copy HTML</button></div><p id="insert-status" role="status"></p></div><aside class="design-tip"><b>Think in sections</b><p>Choose a component for an interaction. Choose a block when content needs its own structure, such as two features side by side.</p></aside>
       </div>
       <div id="motion" class="panel" hidden>
-        <h2>Motion with purpose</h2><p>Try the button with your pointer or keyboard. The effect is disabled if your system prefers reduced motion.</p>
-        <label for="motion-choice">Effect</label><select id="motion-choice"><option value="still">No motion</option><option value="lift">Lift</option><option value="tilt">Tilt</option><option value="pulse">Gentle pulse</option></select>
-        <label for="speed">Duration <output id="speed-value" for="speed"></output></label><input id="speed" type="range" min="100" max="650" step="25" value="250">
+        <h2>Motion</h2><p>Tune the live button or read the design notes.</p>
+        <div class="mode-list" role="group" aria-label="Motion tools"><button type="button" data-mode="motion-edit" aria-controls="motion-edit" aria-pressed="true">Button effects</button><button type="button" data-mode="motion-guide" aria-controls="motion-guide" aria-pressed="false">Usage guide</button></div><div class="mode-body" id="motion-edit"><label for="motion-choice">Effect</label><select id="motion-choice"><option value="still">No motion</option><option value="lift">Lift</option><option value="press">Press</option><option value="tilt">Tilt</option><option value="pulse">Gentle pulse</option></select>
+        <label for="speed">Duration <output id="speed-value" for="speed"></output></label><input id="speed" type="range" min="100" max="650" step="25" value="250"><div class="motion-stage"><button type="button" id="motion-demo" class="demo-button">Test the effect</button></div></div><div class="mode-body" id="motion-guide" hidden><div class="decision-grid"><article><h3>Lift</h3><p>Use a small lift to show a control is interactive.</p></article><article><h3>Press</h3><p>Use press feedback to acknowledge a click or tap, not just a mouse hover.</p></article><article><h3>Pulse</h3><p>Keep it subtle and avoid repeated motion on a busy page.</p></article></div><aside class="design-tip"><b>Always offer a still version</b><p>Motion should reinforce a state, not carry the only cue. The preview and exported CSS respect reduced-motion preferences.</p></aside></div>
       </div>
       <div id="layout" class="panel" hidden>
-        <h2>Layout and spacing</h2><p>Adjust the reading width and compare desktop with a narrower phone view.</p>
+        <h2>Layout</h2><p>Set the content width and breathing room independently of the device.</p>
+        <div class="mode-list" role="group" aria-label="Layout tools"><button type="button" data-mode="layout-edit" aria-controls="layout-edit" aria-pressed="true">Page frame</button><button type="button" data-mode="layout-guide" aria-controls="layout-guide" aria-pressed="false">Reading guide</button></div><div class="mode-body" id="layout-edit"><div class="mode-list compact" role="group" aria-label="Layout starters"><button type="button" data-layout-preset="editorial">Article</button><button type="button" data-layout-preset="landing">Landing</button><button type="button" data-layout-preset="compact">Compact</button></div>
         <label for="width">Reading width <output id="width-value" for="width"></output></label><input id="width" type="range" min="34" max="72" value="62">
-        <button id="phone" type="button" aria-pressed="false">Phone preview</button>
+        
+<label for="frame">Page width</label><select id="frame"><option value="fluid">Fluid · fill the screen</option><option value="contained">Contained · up to 960 px</option><option value="narrow">Narrow · up to 680 px</option></select>
+<label for="gutter">Page padding <output id="gutter-value" for="gutter"></output></label><input id="gutter" type="range" min="0" max="64" step="2" value="32">
+<label for="spacing">Section gap <output id="spacing-value" for="spacing"></output></label><input id="spacing" type="range" min="8" max="48" step="2" value="16">
+<label for="align">Content alignment</label><select id="align"><option value="left">Left</option><option value="center">Center</option></select></div><div class="mode-body" id="layout-guide" hidden><div class="decision-grid"><article><h3>Reading width</h3><p>It limits text, not the background. Start around 60 ch for a long paragraph (ch is based on the width of a zero in the selected font).</p></article><article><h3>Page frame</h3><p>Fluid is useful for broad layouts. A contained frame gives a long page more structure.</p></article><article><h3>Device check</h3><p>Switch Phone, Tablet or Desktop above the canvas. The preview is an exact-width surface shown at a reduced scale when necessary.</p></article></div></div>
       </div>
     </section>
-    <section class="viewer" aria-label="Preview">
+    <section class="viewer" id="live-view" aria-label="Preview">
       <div class="preview-bar">
         <span><i aria-hidden="true"></i> LIVE PREVIEW</span>
         <div class="switches" role="group" aria-label="Preview theme"><button type="button" data-theme="light" aria-pressed="true">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button></div>
+        <div class="switches" role="group" aria-label="Preview device"><button type="button" data-device="desktop" aria-pressed="true">Desktop</button><button type="button" data-device="tablet" aria-pressed="false">Tablet</button><button type="button" data-device="phone" aria-pressed="false">Phone</button></div>
       </div>
-      <div class="preview" id="preview">
+      <output class="device-readout" id="device-readout" aria-live="polite"></output>
+      <div class="preview-shell" id="preview-shell"><div class="preview" id="preview">
         <div class="demo">
           <div class="demo-nav"><strong>North Studio</strong><span>Home&nbsp;&nbsp; · &nbsp;&nbsp;Notes</span></div>
           <div class="demo-body">
             <p class="demo-kicker">A SAMPLE PAGE</p>
             <h2>Good ideas need room.</h2>
-            <p>A simple sample page to see what fits before going live.</p>
+            <p class="demo-copy">Lorem ipsum dolor sit amet, consectetur adipiscing elit. This preview lets you read a real paragraph, check a <span class="demo-inline">short inline label</span>, and compare the rhythm of headings, text and panels.</p>
             <div class="demo-builtins"><div class="ui-block-grid"><article class="demo-card"><strong>Notes</strong><p>Short ideas worth keeping.</p></article><article class="demo-card"><strong>Projects</strong><p>A look at what’s in progress.</p></article></div><div class="ui-split"><div><h3>Design in context</h3><p>See how text, cards, and a graphic block work together.</p></div><div class="ui-art" aria-hidden="true"></div></div><div class="demo-field"><label for="sample-email">Subscribe to the newsletter</label><input type="email" id="sample-email" placeholder="name@example.com"></div></div><div id="component" class="canvas-components"></div>
           </div>
         </div>
-      </div>
-      <div class="actions"><button type="button" id="copy-css" class="primary">Copy CSS</button><button type="button" id="download">Download SVG</button><button type="button" id="reset" class="plain">Reset</button><span id="status" role="status"></span></div>
+      </div></div>
+      <div class="actions"><button type="button" id="copy-css" class="primary">Copy CSS</button><button type="button" id="download">Download SVG</button><button type="button" id="download-page">Download example HTML</button><button type="button" id="reset" class="plain">Reset</button><span id="status" role="status"></span></div>
       <textarea id="manual-copy" rows="4" hidden aria-label="Code to copy manually" readonly></textarea>
     </section>
   </div>
 
 </main>
 
+<dialog class="asset-dialog" id="asset-dialog" aria-labelledby="asset-heading"><div class="asset-top"><h2 id="asset-heading">Asset Explorer</h2><button type="button" id="close-assets">Close</button></div><div id="asset-explorers"></div></dialog>
 </body></html>

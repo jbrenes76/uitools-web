@@ -1,0 +1,10 @@
+# Browser smoke check
+
+Serve `public/` over local HTTP. Run these in a fresh tab before shipping UI changes.
+
+- **Fonts:** Open Typography, search for IBM Plex Mono and assign it to Inline. Stage a suggested pairing and open its independent specimen. The canvas must not change until Apply. Block Google Fonts and check the system fallback and retry message.
+- **Colors and backgrounds:** Check a complementary harmony and two pattern samples in a separate theme. Selecting or comparing a candidate must not mutate the canvas. Apply the choice and confirm it does. Verify that `#888888` on white passes for large text only.
+- **Layout and motion:** Desktop, Tablet and Phone keep canvas widths of 1120, 768 and 390 CSS pixels. A width slider change should alter actual paragraph width. Confirm there is no horizontal page overflow at 320 px. Button effects must be still with reduced motion enabled.
+- **Components:** Insert two cards and a two-panel block; remove one insert. Hide and restore the editor, and switch to the full-page view without clearing the remaining inserts.
+- **Assets:** Search for Arrow right in Icons and U+1F600 in Emoji. Confirm SVG, emoji and clipboard-denied fallback. On a small screen open Explore with the keyboard, close the catalog with Escape, and verify focus returns to Explore.
+- **Exports:** Open the downloaded SVG independently. Open the downloaded example HTML at 320 px with the network disconnected. Check the selected theme and inserted blocks; Google-hosted faces should fall back locally.

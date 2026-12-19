@@ -40,9 +40,9 @@ for(const [key,[label,n,shape]] of Object.entries(catalog)){
  }
 }
 export const motions={
- still:"", lift:"translateY(-4px)", tilt:"rotate(-2deg)", pulse:"scale(1.035)"
+ still:"", press:"scale(.965)", lift:"translateY(-4px)", tilt:"rotate(-2deg)", pulse:"scale(1.035)"
 };
-export const motionNames={still:"No motion",lift:"Lift",tilt:"Tilt",pulse:"Gentle pulse"};
+export const motionNames={still:"No motion",press:"Press",lift:"Lift",tilt:"Tilt",pulse:"Gentle pulse"};
 export const fonts={
 editorial:"Georgia, 'Times New Roman', serif",
 clean:"system-ui, sans-serif",
@@ -63,6 +63,15 @@ function lum(hex){
  return c[0]*.2126+c[1]*.7152+c[2]*.0722
 }
 export function ratio(a,b){const u=lum(a),v=lum(b);return (Math.max(u,v)+.05)/(Math.min(u,v)+.05)}
+export function contrastSummary(a,b){
+ const value=ratio(a,b);
+ return value.toFixed(2)+":1 · "+(value>=4.5?"Passes AA for normal text":value>=3?"Passes AA for large text only":"Below AA for normal and large text");
+}
+export function typeScale(base,factor){
+ const n=Number(base),r=Number(factor);
+ if(!(n>0)||!(r>=1)||!Number.isFinite(n)||!Number.isFinite(r))throw new TypeError("Invalid type scale");
+ return Array.from({length:4},(_,i)=>Math.round(n*r**i));
+}
 export const buttonText=(bg)=>ratio(bg,"#ffffff")>=ratio(bg,"#000000")?"#ffffff":"#000000";
 export function tile(key,ink,size,strength,paper){
  if(!patterns[key]||!isHex(ink)||!(Number(size)>0)||!(Number(strength)>=0&&Number(strength)<=100)||paper&&!isHex(paper))throw new TypeError("Invalid pattern settings");
@@ -79,14 +88,23 @@ export const parts={
  field:'<div class="demo-field"><label for="ui-tools-email">Email address</label><input id="ui-tools-email" type="email" placeholder="name@example.com"></div>'
 };
 export function sheet(s){
- const blocks=["/* UI Tools · Add data-theme=\"dark\" to the container for dark mode. */"];
+ const blocks=[];
+ const roles=s.fontRoles??{};
+ for(const url of new Set(roles.fontCssUrls??[])){
+   // Export only the exact Google Fonts CSS endpoint. CSS quoting prevents code injection.
+   if(typeof url==="string"&&/^https:\/\/fonts\.googleapis\.com\/css2\?[a-z0-9%&=+:;@.,_-]+$/i.test(url))blocks.push('@import url('+JSON.stringify(url)+');');
+ }
+ const stack=(value,fallback)=>typeof value==="string"&&/^[\p{L}\p{N} ,'"_-]+$/u.test(value)?value:fallback;
+ const base=fonts[s.font]??fonts.editorial, body=stack(roles.fontBody,base), heading=stack(roles.fontHeading,base), inline=stack(roles.fontInline,base);
+ const padding=s.gutter??32, spacing=s.spacing??16, frame=({fluid:"100%",contained:"960px",narrow:"680px"})[s.frame]??"100%", align=s.align==="center"?"center":"left";
+ blocks.push("/* UI Tools · Add data-theme=\"dark\" to the container for dark mode. */");
  for(const theme of ["light","dark"]){
   const c=s.colors[theme];
   blocks.push((theme==="light"?':root, [data-theme="light"]':'[data-theme="dark"]')+' {\n  --paper: '+c.paper+';\n  --ink: '+c.ink+';\n  --surface: '+(c.surface??c.paper)+';\n  --accent: '+c.accent+';\n  --button-text: '+buttonText(c.accent)+';\n  --ui-pattern: '+image(s.pattern,c["tile-ink"]??c.ink,s.size,s.strength)+';\n}');
  }
- blocks.push('.ui-page {\n  min-height: 100vh;\n  background: var(--paper) var(--ui-pattern) repeat;\n  color: var(--ink);\n  font: '+s.body+'px/'+((s.leading??150)/100)+' '+fonts[s.font]+';\n}\n.ui-panel { background: var(--paper); padding: 1rem; }\n.ui-page h1 { font-size: '+s.heading+'px; line-height: 1.05; letter-spacing: '+((s.tracking??-4)/100)+'em; font-weight: '+(s.weight??600)+'; }\n.demo-button, .demo-card, .demo-field input { border: 1px solid currentColor; border-radius: '+s.radius+'px; padding: .55em .8em; font: inherit; }\n.demo-button { background: var(--accent); color: var(--button-text); border-color: var(--accent); }\n.demo-card p { margin: .25em 0; }\n.demo-field label { display: block; }\n.demo-field input { color: inherit; background: transparent; max-width: 100%; }');
+ blocks.push('.ui-page {\n  min-height: 100vh;\n  background: var(--paper) var(--ui-pattern) repeat;\n  color: var(--ink);\n  font: '+s.body+'px/'+((s.leading??150)/100)+' '+body+';\n}\n.ui-panel { background: var(--paper); padding: 1rem; }\n.ui-page h1 { font-size: '+s.heading+'px; line-height: 1.05; letter-spacing: '+((s.tracking??-4)/100)+'em; font-weight: '+(s.weight??600)+'; }\n.demo-button, .demo-card, .demo-field input { border: 1px solid currentColor; border-radius: '+s.radius+'px; padding: .55em .8em; font: inherit; }\n.demo-button { background: var(--accent); color: var(--button-text); border-color: var(--accent); }\n.demo-card p { margin: .25em 0; }\n.demo-field label { display: block; }\n.demo-field input { color: inherit; background: transparent; max-width: 100%; }');
  blocks.push('.demo-card { background: var(--surface, var(--paper)); }\n.ui-block-grid, .ui-split { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.75rem; }\n.ui-art { min-height:6rem; border-radius:.6rem; background:repeating-linear-gradient(135deg,var(--accent) 0 2px,var(--surface,var(--paper)) 2px 15px); }');
- blocks.push('.ui-panel { max-width: '+s.width+'ch; margin-inline: auto; }');
- if(s.motion!=="still") blocks.push('.demo-button { transition: transform '+s.speed+'ms ease; }\n@media (prefers-reduced-motion: no-preference) { .demo-button:is(:hover, :focus-visible) { transform: '+motions[s.motion]+'; } }');
+ blocks.push('.ui-page, .ui-page * { box-sizing: border-box; }\n.ui-page { padding: min('+padding+'px,5vw); }\n.ui-panel { max-width: '+frame+'; margin-inline:auto; color:var(--ink); border-radius:12px; text-align:'+align+'; }\n.ui-page :is(h1,h2,h3) { font-family: '+heading+'; }\n.demo-inline,.demo-kicker,.demo-nav span { font-family:'+inline+'; }\n.demo-copy { max-width: '+s.width+'ch; margin-inline:'+(align==="center"?"auto":"0")+'; }\n.ui-block-grid,.ui-split,.demo-builtins,.canvas-components { gap:'+spacing+'px; }\n.demo-builtins,.canvas-components { display:grid; margin-block:1em; }\n.demo-nav { display:flex; justify-content:space-between; gap:.65em; flex-wrap:wrap; border-bottom:1px solid currentColor; padding-block:.5em; }\n.demo-inline { border:1px solid currentColor; border-radius:.3em; padding:.05em .25em; }\n.demo-field input { width:min(100%,24ch); }');
+ if(s.motion!=="still") blocks.push('.demo-button { transition: transform '+s.speed+'ms ease; }\n@media (prefers-reduced-motion: no-preference) { .demo-button'+(s.motion==="press"?':active':':is(:hover, :focus-visible)')+' { transform: '+motions[s.motion]+'; } }');
  return blocks.join('\n\n');
 }

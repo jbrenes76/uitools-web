@@ -1,27 +1,27 @@
 # UI Tools
 
-A lightweight, English-language design studio for trying out a website’s visual choices before writing code. Intended address: **uitools.pod.do**.
+A lightweight, English-language design studio for making web design decisions quickly. Change the page in the editor, or open a decision aid without changing the design. Intended address: **uitools.pod.do**.
 
-## Studio
+## Using the studio
 
-Navigation on the left, adjustments in the middle, and a live sample page on the right. The top bar switches between the editor and full-page preview and includes an **Inspiration Sources** menu. Each group can be opened directly, for example `?tool=components`.
+- **Typography**: search Google Fonts by name, browse by category or writing system, assign different heading/body/inline roles, and test pairings. Type scale changes sizes, spacing, line height, and heading weight. System fonts work without network access; Google font files are requested only when you explicitly preview or apply a font.
+- **Colors**: edit the active Light or Dark theme, apply a two-theme preset, compare color harmonies or tints, and check contrast against the actual opaque text surface or button fill. Exploring a swatch does not change the canvas until you apply it.
+- **Backgrounds**: explore 100 SVG pattern variations plus solid fill, adjust the scale and ink intensity, or compare surfaces in either theme before applying one.
+- **Components & blocks**: preview and insert a button, a card or a field, or build the page from one-panel, two-panel, and text-plus-visual blocks. These edits stay in the current tab.
+- **Motion**: choose short hover/focus effects or press feedback; the canvas and exported CSS honor reduced motion.
+- **Layout**: change the page frame, reading line length, alignment, padding, and vertical spacing. Use the live preview toolbar to compare Desktop (1120 px), Tablet (768 px) and Phone (390 px). The canvas keeps the chosen width and scales to fit its panel; use **View full page** for a larger view.
+- **Icon Explorer / Emoji Explorer**: use the top bar to find and copy an SVG icon or emoji. These catalogs do not modify the live page.
 
-- **Typography:** local font stacks, body/heading sizes, line height, heading weight, and tracking.
-- **Colors:** palettes, separate light/dark settings, pattern ink and card surfaces, and contrast checks.
-- **Backgrounds:** 100 lightweight SVG options (20 original families with five variations each), plus solid fill. Search, adjust and download them.
-- **Components & blocks:** preview and insert buttons, cards, fields, one-panel layouts, two-panel layouts, and text with a visual. Remove inserted items without affecting the base page.
-- **Motion & layout:** optional button effects that respect reduced motion, plus reading width and a phone-sized canvas.
+Use **Copy CSS** to bring the styles into a project, **Download SVG** for the current pattern, or **Download example HTML** to save the edited sample and its styles as a single file. It needs no app server. Applied Google fonts still need internet access; if unavailable, the file uses its fallback fonts. In copied CSS, use a `.ui-page` wrapper with `.ui-panel` for the reading surface and `data-theme="dark"` or `data-theme="light"` to select the theme.
 
 ## Run and contribute
 
-No dependencies or build step. Run `python -m http.server 8080 --directory public` and open `http://localhost:8080`. Run `node --test test/engine.test.mjs` before submitting changes. Small PRs with screenshots of the affected tool or a reproducible test are welcome. Keep the interface in English; use original work or credit licensed contributions and preserve their license notices.
+No dependencies or build step. Run `python -m http.server 8080 --directory public` and open `http://localhost:8080`. Run `node --test test/*.test.mjs` before opening a PR. Small PRs with a screenshot or a reproducible test are welcome; see [Contributing](CONTRIBUTING.md). Keep the interface in English and preserve notices for third-party data.
 
-For Cloudflare Workers, connect the repo and deploy with `npx wrangler deploy` (no build command). Wrangler serves `public/`. The custom domain must also be attached to the Worker.
+On Cloudflare Workers, connect the repo and deploy with `npx wrangler deploy`. Wrangler serves the static `public/` directory. Attach the custom domain to the Worker separately.
 
-## Inspiration
+## Inspiration and licenses
 
-[IT Tools](https://it-tools.tech/), [Pattern Monster](https://pattern.monster/), [Hero Patterns](https://heropatterns.com/), [MagicPattern](https://www.magicpattern.design/tools/css-backgrounds), [Uiverse](https://uiverse.io/), and [CodePen](https://codepen.io/). This repository does not copy the referenced pattern collections.
+[IT Tools](https://it-tools.tech/), [Pattern Monster](https://pattern.monster/), [Hero Patterns](https://heropatterns.com/), [MagicPattern](https://www.magicpattern.design/tools/css-backgrounds), [Uiverse](https://uiverse.io/), and [CodePen](https://codepen.io/) inspired the tools. UI Tools does not copy their pattern collections.
 
-## License
-
-[MIT](LICENSE). You may use, copy, and modify the original code and pattern designs while keeping the license notice.
+The original app and designs use the [MIT license](LICENSE). The explorer catalogs retain their own source notices. Google Fonts uses its individual font licenses; the project ships a metadata index, not the font binaries.

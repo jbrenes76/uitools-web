@@ -1,6 +1,6 @@
-import {patterns,fonts,palettes,preset,ratio,buttonText,tile,image,parts,sheet,motions,groups} from "./engine.mjs";
+import {patterns,fonts,palettes,preset,ratio,buttonText,tile,image,parts,sheet,motions,groups,contrastSummary,typeScale} from "./engine.mjs";
 const get=(id)=>document.getElementById(id);
-const defaults=()=>({pattern:"linen",size:100,strength:13,colors:preset("clay"),palette:"clay",theme:"light",font:"editorial",body:17,heading:54,leading:150,tracking:-4,weight:600,part:"button",radius:10,motion:"still",speed:250,width:62,phone:false});
+const defaults=()=>({pattern:"linen",size:100,strength:13,colors:preset("clay"),palette:"clay",theme:"light",font:"editorial",body:17,heading:54,leading:150,tracking:-4,weight:600,part:"button",radius:10,motion:"still",speed:250,width:62,frame:"fluid",gutter:32,spacing:16,align:"left",device:matchMedia("(max-width: 700px)").matches?"phone":"desktop",fontRoles:null});
 let s=defaults();
 const status=get("status"), manual=get("manual-copy"), component=get("component");
 let inserted=[{kind:"button",id:0,radius:null}], nextId=1, sampleKind="";
@@ -11,6 +11,28 @@ const make=(parent,key,label,bg,live)=>{
  n.append(chip,label);parent.append(n);return n;
 };
 const groupKeys=["none",...groups,...Object.keys(patterns).filter(k=>k!=="none"&&!groups.includes(k))];
+for(const slot of ["a","b"]){
+ const select=get("compare-"+slot);
+ for(const key of ["none",...groups]){const item=document.createElement("option");item.value=key;item.textContent=patterns[key][0];select.append(item)}
+ select.value=slot==="a"?"linen":"contour";
+ select.addEventListener("change",drawPatternComparison);
+}
+get("compare-theme").addEventListener("change",drawPatternComparison);
+get("compare-strength").addEventListener("input",drawPatternComparison);
+for(const b of document.querySelectorAll("[data-apply-pattern]"))b.addEventListener("click",()=>{
+ const selected=get("compare-"+b.dataset.applyPattern).value;
+ s.pattern=selected;s.strength=Number(get("compare-strength").value);render();
+ get("comparison-status").textContent=patterns[selected][0]+" applied to the live page.";
+});
+function drawPatternComparison(){
+ const p=s.colors[get("compare-theme").value], strength=Number(get("compare-strength").value);
+ get("compare-strength-value").textContent=strength+"%";
+ for(const slot of ["a","b"]){
+   const panel=get("compare-"+slot+"-preview"), key=get("compare-"+slot).value;
+   panel.style.backgroundColor=p.paper;panel.style.backgroundImage=image(key,p["tile-ink"]??p.ink,s.size,strength);
+   panel.style.setProperty("--sample-ink",p.ink);panel.style.setProperty("--sample-paper",p.paper);
+ }
+}
 const normalize=(str)=>str.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const pageSize=15;let page=0;
 function refreshCatalog(){
@@ -28,8 +50,26 @@ function refreshCatalog(){
 get("search").addEventListener("input",()=>{page=0;refreshCatalog()});
 get("prev").addEventListener("click",()=>{if(page>0){page--;refreshCatalog()}});
 get("next").addEventListener("click",()=>{page++;refreshCatalog()});
-get("phone").addEventListener("click",()=>{s.phone=!s.phone;render()});
-get("motion-choice").addEventListener("change",()=>{s.motion=get("motion-choice").value;s.part="button";render()});
+const sizes={desktop:1120,tablet:768,phone:390};
+const frameLimits={fluid:"100%",contained:"960px",narrow:"680px"};
+const canvas=get("preview"), shell=get("preview-shell");
+let fitFrame=0;
+function fitPreview(){
+ if(fitFrame)cancelAnimationFrame(fitFrame);
+ fitFrame=requestAnimationFrame(()=>{
+   const width=sizes[s.device], actual=shell.clientWidth;
+   if(!actual)return;
+   const scale=Math.min(1,actual/width);
+   canvas.style.transform="scale("+scale+")";
+   shell.style.height=Math.ceil(canvas.offsetHeight*scale)+"px";
+   const info=width+" px"+(scale<.995?" · displayed at "+Math.round(scale*100)+"%":" · actual size");
+   if(get("device-readout").textContent!==info)get("device-readout").textContent=info;
+ });
+}
+const resizePreview=new ResizeObserver(fitPreview);
+resizePreview.observe(canvas);resizePreview.observe(shell);
+for(const b of document.querySelectorAll("[data-device]"))b.addEventListener("click",()=>{s.device=b.dataset.device;render()});
+get("motion-choice").addEventListener("change",()=>{s.motion=get("motion-choice").value;render()});
 for(const [key,[label,paper,ink,accent]] of Object.entries(palettes))make(get("palettes"),key,label,"linear-gradient(90deg,"+paper+" 33%,"+ink+" 33% 66%,"+accent+" 66%)",false).addEventListener("click",()=>{s.palette=key;s.colors=preset(key);render()});
 const aliases={fondos:"backgrounds",colores:"colors",tipografia:"typography",componentes:"components",animacion:"motion",composicion:"layout"};
 const routes={backgrounds:["patterns","Backgrounds","Design a lightweight background and try it on a page."],colors:["colors","Colors","Build a palette and check readability."],typography:["type","Typography","Adjust headings and body text in context."],components:["parts","Components","Preview an element, then insert it when it’s ready."],motion:["motion","Motion","Give the button a small motion effect and try it."],layout:["layout","Layout","Tune the reading width and compare desktop and phone."]};
@@ -45,19 +85,21 @@ function viewLayout(){
  get("toggle-editor").textContent=editorOpen?"Hide editor":"Show editor";
  get("expand-preview").setAttribute("aria-pressed",String(expanded));
  get("expand-preview").textContent=expanded?"Back to studio":"View full page";
- get("show-tools").hidden=expanded;get("toggle-editor").hidden=expanded;
+ get("show-tools").hidden=expanded;get("toggle-editor").hidden=expanded;fitPreview();
 }
 function selectTool(slug){
  if(Object.hasOwn(aliases,slug))slug=aliases[slug];
  const key=Object.hasOwn(routes,slug)?slug:"typography",[panel,title,desc]=routes[key];
  for(const tab of document.querySelectorAll("[data-panel]")){const selected=tab.dataset.panel===panel;tab.setAttribute("aria-pressed",String(selected));get(tab.dataset.panel).hidden=!selected}
  document.title=title+" · UI Tools";get("editor").setAttribute("aria-label",title+": settings");
+ if(key==="typography")queueMicrotask(loadTypography);
 }
 for(const b of document.querySelectorAll("[data-panel]"))b.addEventListener("click",()=>{
  const slug=Object.keys(routes).find(k=>routes[k][0]===b.dataset.panel),url=new URL(location.href);url.searchParams.delete("herramienta");url.searchParams.set("tool",slug);url.hash="";
  if(url.href!==location.href)history.pushState(null,"",url);
  editorOpen=true;if(matchMedia("(max-width: 700px)").matches)navOpen=false;
  selectTool(slug);viewLayout();
+ if(!navOpen){const heading=get(routes[slug][0]).querySelector("h2");heading.tabIndex=-1;heading.focus({preventScroll:true})}
 });
 function fromUrl(){const url=new URL(location.href);selectTool(url.searchParams.get("tool")||url.searchParams.get("herramienta")||url.hash.slice(1))}
 addEventListener("popstate",fromUrl);addEventListener("hashchange",fromUrl);fromUrl();viewLayout();
@@ -65,9 +107,47 @@ get("show-tools").addEventListener("click",()=>{navOpen=!navOpen;viewLayout()});
 get("toggle-editor").addEventListener("click",()=>{editorOpen=!editorOpen;viewLayout()});
 get("expand-preview").addEventListener("click",()=>{expanded=!expanded;viewLayout()});
 for(const b of document.querySelectorAll("[data-theme]"))b.addEventListener("click",()=>{s.theme=b.dataset.theme;render()});
-const ranges={size:["size","%"],strength:["strength","%"],"body-size":["body"," px"],"title-size":["heading"," px"],radius:["radius"," px"],speed:["speed"," ms"],width:["width"," characters"],"line-height":["leading","%"],tracking:["tracking",""],weight:["weight",""]};
+const pagePresets={editorial:{frame:"narrow",width:58,gutter:30,spacing:20,align:"left"},landing:{frame:"fluid",width:68,gutter:42,spacing:26,align:"center"},compact:{frame:"contained",width:64,gutter:16,spacing:10,align:"left"}};
+for(const b of document.querySelectorAll("[data-layout-preset]"))b.addEventListener("click",()=>{Object.assign(s,pagePresets[b.dataset.layoutPreset]);render()});
+function drawTrial(){
+ const front=get("trial-front").value, back=get("trial-back").value, el=get("trial-sample");
+ if(!/^#[a-f0-9]{6}$/i.test(front)||!/^#[a-f0-9]{6}$/i.test(back))return;
+ el.style.color=front;el.style.backgroundColor=back;get("trial-score").textContent=contrastSummary(front,back);
+}
+for(const key of ["trial-front","trial-back"])get(key).addEventListener("input",drawTrial);
+get("trial-current").addEventListener("click",()=>{const c=s.colors[s.theme];get("trial-front").value=c.ink;get("trial-back").value=c.paper;drawTrial()});
+get("trial-apply").addEventListener("click",()=>{const c=s.colors[s.theme];c.ink=get("trial-front").value;c.paper=get("trial-back").value;s.palette="";render()});
+let scaleKey="";
+function drawTypeScale(){
+ const multiplier=Number(get("scale-ratio").value);
+ if(!(multiplier>=1))return;
+ const key=s.body+":"+multiplier;if(key===scaleKey)return;scaleKey=key;
+ const list=get("scale-steps");list.replaceChildren();
+ for(const [i,size] of typeScale(s.body,multiplier).entries()){
+  const li=document.createElement("li"), spec=document.createElement("span");
+  spec.className="type-swatch";spec.style.fontSize=size+"px";spec.textContent=["Body","Label","Subhead","Title"][i];
+  li.append(spec,document.createTextNode(size+" px"));list.append(li);
+ }
+}
+get("scale-ratio").addEventListener("change",drawTypeScale);
+get("scale-use").addEventListener("click",()=>{const end=typeScale(s.body,Number(get("scale-ratio").value)).at(-1);s.heading=Math.min(68,Math.max(24,end));render()});
+const ranges={gutter:["gutter"," px"],spacing:["spacing"," px"],size:["size","%"],strength:["strength","%"],"body-size":["body"," px"],"title-size":["heading"," px"],radius:["radius"," px"],speed:["speed"," ms"],width:["width"," ch"],"line-height":["leading","%"],tracking:["tracking",""],weight:["weight",""]};
 for(const [id,[key]] of Object.entries(ranges))get(id).addEventListener("input",()=>{s[key]=Number(get(id).value);render()});
-for(const key of ["font","part"])get(key).addEventListener("change",()=>{s[key]=get(key).value;render()});
+for(const key of ["part","frame","align"])get(key).addEventListener("change",()=>{s[key]=get(key).value;render()});
+get("block-part").addEventListener("change",()=>{s.part=get("block-part").value;render()});
+const blockKinds=["single","pair","split"];
+const hasBlock=()=>blockKinds.includes(s.part);
+const panelMode=(trigger)=>{
+ for(const button of trigger.parentElement.querySelectorAll("[data-mode]")){
+   const selected=button===trigger;
+   button.setAttribute("aria-pressed",String(selected));get(button.dataset.mode).hidden=button.dataset.mode!==trigger.dataset.mode;
+ }
+ if(trigger.dataset.mode==="elements"&&hasBlock())s.part=get("part").value||"button";
+ if(trigger.dataset.mode==="blocks"&&!hasBlock())s.part=get("block-part").value||"single";
+ if(trigger.dataset.mode==="colors-guide"){const view=trigger.dataset.colorView;void loadColor().then(tool=>{if(trigger.getAttribute("aria-pressed")==="true")tool?.show(view)})}
+ render();
+};
+for(const b of document.querySelectorAll("[data-mode]"))b.addEventListener("click",()=>panelMode(b));
 for(const key of ["paper","ink","accent","tile-ink","surface"])get(key).addEventListener("input",()=>{s.colors[s.theme][key]=get(key).value;s.palette="";render()});
 function piece(kind,key){return parts[kind].replaceAll("ui-tools-email","ui-tools-email-"+key)}
 function drawCanvas(){
@@ -86,20 +166,26 @@ get("insert-part").addEventListener("click",()=>{
  inserted.push({kind:s.part,id:nextId++,radius:s.radius});drawCanvas();get("insert-status").textContent="Element inserted.";
 });
 function render(){
- const c=s.colors[s.theme], v=get("preview");
+ const c=s.colors[s.theme], v=get("preview"), baseFont=fonts[s.font], t=s.fontRoles??{};
  v.style.backgroundColor=c.paper;v.style.backgroundImage=image(s.pattern,c["tile-ink"]??c.ink,s.size,s.strength);
- for(const [k,x] of Object.entries({...c,"button-text":buttonText(c.accent),font:fonts[s.font],body:s.body+"px",heading:s.heading+"px",leading:s.leading/100,tracking:s.tracking/100+"em",weight:s.weight,surface:c.surface??c.paper,radius:s.radius+"px", width:s.width+"ch", motion:motions[s.motion]||"none", speed:s.speed+"ms"}))v.style.setProperty("--"+k,x);
+ for(const [k,x] of Object.entries({...c,"button-text":buttonText(c.accent),font:t.fontBody??baseFont,"heading-font":t.fontHeading??baseFont,"inline-font":t.fontInline??baseFont,gutter:s.gutter+"px",spacing:s.spacing+"px","frame-max":frameLimits[s.frame],"content-align":s.align,body:s.body+"px",heading:s.heading+"px",leading:s.leading/100,tracking:s.tracking/100+"em",weight:s.weight,surface:c.surface??c.paper,radius:s.radius+"px", width:s.width+"ch", motion:motions[s.motion]||"none", speed:s.speed+"ms"}))v.style.setProperty("--"+k,x);
  if(sampleKind!==s.part){sample.innerHTML=piece(s.part,"muestra");sampleKind=s.part}
  for(const [k,x] of Object.entries({...c,surface:c.surface??c.paper,"button-text":buttonText(c.accent),radius:s.radius+"px"}))sample.style.setProperty("--"+k,x);
  for(const key of ["paper","ink","accent","tile-ink","surface"])get(key).value=c[key]??(key==="tile-ink"?c.ink:c.paper);
  for(const [id,[key,unit]] of Object.entries(ranges)){get(id).value=s[key];get(id+"-value").textContent=s[key]+unit}
- get("font").value=s.font;get("part").value=s.part;get("motion-choice").value=s.motion;get("phone").setAttribute("aria-pressed",String(s.phone));v.classList.toggle("phone",s.phone);
+ if(hasBlock())get("block-part").value=s.part;else get("part").value=s.part;
+ get("frame").value=s.frame;get("align").value=s.align;get("motion-choice").value=s.motion;
+ v.style.width=sizes[s.device]+"px";v.dataset.viewport=s.device;v.dataset.align=s.align;
+ const motionDemo=get("motion-demo");
+ for(const n of [v,motionDemo])n.dataset.motion=s.motion;
+ for(const [k,x] of Object.entries({...c,"button-text":buttonText(c.accent),radius:s.radius+"px",motion:motions[s.motion]||"none",speed:s.speed+"ms"}))motionDemo.style.setProperty("--"+k,x);
+ for(const b of document.querySelectorAll("[data-device]"))b.setAttribute("aria-pressed",String(b.dataset.device===s.device));
+ fitPreview();drawTypeScale();if(!get("bg-compare").hidden)drawPatternComparison();
  for(const b of document.querySelectorAll("[data-theme]"))b.setAttribute("aria-pressed",String(b.dataset.theme===s.theme));
  for(const [id,key] of [["swatches",s.pattern],["palettes",s.palette]])for(const b of get(id).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.choice===key));
- const r=ratio(c.paper,c.ink);get("contrast").textContent="Text on page: "+r.toFixed(2)+":1 · "+(r>=4.5?"Passes AA for normal text":"Below AA for normal text");
- const score=(x)=>x.toFixed(2)+":1 · "+(x>=4.5?"Passes AA for normal text":"Below AA for normal text");
- get("surface-contrast").textContent="Cards: "+score(ratio(c.surface??c.paper,c.ink));
- get("button-contrast").textContent="Button: "+score(ratio(c.accent,buttonText(c.accent)));
+ get("contrast").textContent="Text on page: "+contrastSummary(c.paper,c.ink);
+ get("surface-contrast").textContent="Cards: "+contrastSummary(c.surface??c.paper,c.ink);
+ get("button-contrast").textContent="Button: "+contrastSummary(c.accent,buttonText(c.accent));
  get("download").disabled=s.pattern==="none";
 }
 async function copy(value,what){
@@ -108,10 +194,72 @@ async function copy(value,what){
 }
 get("copy-css").addEventListener("click",()=>copy(sheet(s),"CSS"));
 get("copy-part").addEventListener("click",()=>copy(parts[s.part],"HTML"));
+function downloadFile(value,type,name){
+ const url=URL.createObjectURL(new Blob([value],{type})),link=document.createElement("a");
+ link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+get("download-page").addEventListener("click",()=>{
+ const frame=get("preview").querySelector(".demo").cloneNode(true);
+ frame.querySelectorAll(".remove-part").forEach(button=>button.remove());
+ for(const element of frame.querySelectorAll("input"))element.removeAttribute("value");
+ frame.classList.add("ui-panel");
+ const heading=frame.querySelector("h2");
+ if(heading){const h1=document.createElement("h1");h1.textContent=heading.textContent;heading.replaceWith(h1)}
+ const starter='<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UI Tools sample</title><style>\n'+sheet(s)+'\nbody { margin: 0; }\n</style></head><body><main class="ui-page" data-theme="'+s.theme+'">'+frame.outerHTML+'</main></body></html>';
+ downloadFile(starter,"text/html","ui-tools-example.html");status.textContent="Example HTML ready.";
+});
 get("download").addEventListener("click",()=>{
  if(s.pattern==="none")return;
  const c=s.colors[s.theme],url=URL.createObjectURL(new Blob([tile(s.pattern,c["tile-ink"]??c.ink,s.size,s.strength,c.paper)],{type:"image/svg+xml"})),a=document.createElement("a");
  a.href=url;a.download="ui-tools-"+s.pattern+"-"+s.theme+".svg";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent="SVG ready."
 });
-get("reset").addEventListener("click",()=>{s=defaults();inserted=[{kind:"button",id:0,radius:null}];nextId=1;drawCanvas();get("insert-status").textContent="";page=0;get("search").value="";refreshCatalog();manual.hidden=true;status.textContent="Defaults restored.";render()});
-drawCanvas();refreshCatalog();render();
+get("reset").addEventListener("click",()=>{s=defaults();if(!get("blocks").hidden)s.part="single";get("trial-front").value=s.colors[s.theme].ink;get("trial-back").value=s.colors[s.theme].paper;get("scale-ratio").value="1.2";get("compare-a").value="linen";get("compare-b").value="contour";get("compare-theme").value="light";get("compare-strength").value="18";get("comparison-status").textContent="";drawTrial();inserted=[{kind:"button",id:0,radius:null}];nextId=1;typography?.reset?.();drawCanvas();get("insert-status").textContent="";page=0;get("search").value="";refreshCatalog();manual.hidden=true;status.textContent="Defaults restored.";render()});
+drawCanvas();refreshCatalog();render();drawTrial();
+
+let typography=null, typographyTask;
+function loadTypography(){
+ if(!typographyTask)typographyTask=import("./typography.mjs").then(({initTypography})=>{
+  get("typography-tools").replaceChildren();
+  typography=initTypography({container:get("typography-tools"),scalePanel:get("type-scale"),onChange:(value)=>{s.fontRoles=value;render()}});
+ }).catch(error=>{
+  console.error(error);get("typography-tools").textContent="Font finder could not load. Type scale is still available.";typographyTask=null;
+ });
+ return typographyTask;
+}
+let colorTask;
+function loadColor(){
+ if(!colorTask)colorTask=import("./color-tools.mjs").then(({initColorTools})=>initColorTools({
+  container:get("color-tools"),externalNavigation:true,getAccent:()=>s.colors[s.theme].accent,onApply:(hex)=> {
+   if(/^#[0-9a-f]{6}$/i.test(hex)){s.colors[s.theme].accent=hex;s.palette="";render()}
+  }
+ })).catch((error)=>{console.error(error);get("color-tools").textContent="Color wheel could not load.";colorTask=null});
+ return colorTask;
+}
+const dialog=get("asset-dialog"), assetHolder=get("asset-explorers");
+const exploreMenu=get("explore-menu"), exploreToggle=get("toggle-explore");
+function setExplore(open){exploreMenu.dataset.open=String(open);exploreToggle.setAttribute("aria-expanded",String(open))}
+exploreToggle.addEventListener("click",()=>setExplore(exploreMenu.dataset.open!=="true"));
+document.addEventListener("pointerdown",event=>{if(!event.target.closest(".explore-control"))setExplore(false)});
+exploreToggle.addEventListener("keydown",event=>{if(event.key==="Escape")setExplore(false)});
+get("jump-preview").addEventListener("click",()=>{const el=get("live-view");el.scrollIntoView({block:"start"});el.tabIndex=-1;el.focus({preventScroll:true})});
+const mast=document.querySelector(".mast");
+new ResizeObserver(()=>document.body.style.setProperty("--studio-top",Math.ceil(mast.getBoundingClientRect().height+10)+"px")).observe(mast);
+let explorerTask, assetOpenVersion=0, assetLauncher=null;
+async function openAsset(kind,launcher){
+ const seq=++assetOpenVersion;assetLauncher=launcher;
+ setExplore(false);
+ get("asset-heading").textContent=kind==="icons"?"Icon Explorer":"Emoji Explorer";
+ if(!dialog.open)dialog.showModal();
+ if(!explorerTask)assetHolder.textContent="Loading the catalog…";
+ try{
+   if(!explorerTask)explorerTask=import("./asset-explorers.mjs").then(({initAssetExplorers})=>initAssetExplorers({container:assetHolder,copyText:(value)=>navigator.clipboard.writeText(value)}));
+   const ex=await explorerTask;
+   if(seq===assetOpenVersion&&dialog.open)await ex.open(kind);
+ }catch(error){console.error(error);if(seq===assetOpenVersion){assetHolder.textContent="The catalog could not load. Try opening it again.";explorerTask=null}}
+}
+get("open-icons").addEventListener("click",(event)=>openAsset("icons",event.currentTarget));
+get("open-emoji").addEventListener("click",(event)=>openAsset("emoji",event.currentTarget));
+get("close-assets").addEventListener("click",()=>dialog.close());
+dialog.addEventListener("keydown",(event)=>{if(event.key==="Escape"){event.preventDefault();dialog.close()}});
+dialog.addEventListener("close",()=>{assetOpenVersion++;if(assetLauncher?.getClientRects().length)assetLauncher.focus();else exploreToggle.focus()});

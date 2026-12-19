@@ -1,0 +1,56 @@
+.asset-explorer {
+  display: grid; gap: .75rem; color: var(--text, #251e18);
+  --asset-panel: var(--sheet, #fffbf7);
+  --asset-border: var(--line, #dbd0c5);
+}
+.asset-explorer :is(p, ul) { margin: 0; }
+.asset-explorer [hidden] { display: none !important; }
+.asset-explorer .asset-summary { font-size: .92rem; color: var(--muted, #67574a); line-height: 1.5; }
+.asset-explorer .asset-toolbar {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(9rem, 1fr); gap: .65rem;
+}
+.asset-explorer .asset-options {
+  display: flex; gap: .65rem; flex-wrap: wrap; align-items: end;
+}
+.asset-explorer label { display: grid; gap: .24rem; font-size: .8rem; font-weight: 700; }
+.asset-explorer input[type=search], .asset-explorer select, .asset-explorer textarea {
+  box-sizing: border-box; max-width: 100%; min-width: 0; width: 100%; min-height: 42px;
+  padding: .48rem .58rem; border: 1px solid var(--asset-border); border-radius: 8px;
+  color: var(--text, #251e18); background: var(--asset-panel); font: inherit;
+}
+.asset-explorer select { background-color: var(--asset-panel); }
+.asset-explorer .asset-checkbox {
+  display: flex; align-items: center; min-height: 42px; padding-inline: .25rem; gap: .38rem;
+}
+.asset-explorer .asset-checkbox input { width: 1rem; height: 1rem; accent-color: var(--red, #ad3c29); }
+.asset-explorer .asset-grid {
+  list-style: none; padding: 0; display: grid; gap: .4rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 92px), 1fr));
+}
+.asset-explorer .asset-grid button {
+  border: 1px solid var(--asset-border); border-radius: 8px; background: var(--asset-panel);
+  color: var(--text, #251e18); text-align: center; display: grid; justify-items: center; align-content: center;
+  gap: .28rem; width: 100%; min-height: 79px; padding: .32rem .36rem; cursor: pointer;
+}
+.asset-explorer .asset-grid button:hover { border-color: var(--red, #ad3c29); }
+.asset-explorer .asset-grid button:focus-visible, .asset-explorer input:focus-visible,
+.asset-explorer select:focus-visible, .asset-explorer textarea:focus-visible {
+  outline: 2px solid var(--red, #ad3c29); outline-offset: 1px;
+}
+.asset-explorer .asset-art { min-height: 30px; display: grid; place-items: center; font-size: 1.55rem; line-height: 1.25; }
+.asset-explorer .asset-name {
+  font-size: .69rem; line-height: 1.22; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.asset-explorer .asset-status { font-size: .8rem; color: var(--muted, #67574a); }
+.asset-explorer .asset-copy-status { color: var(--text, #251e18); min-height: 1.15rem; }
+.asset-explorer .asset-pagination { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.asset-explorer .asset-pagination button { min-height: 40px; padding: .35rem .6rem; }
+.asset-explorer .asset-pagination span { font-size: .77rem; text-align: center; }
+.asset-explorer .asset-credit { font-size: .76rem; color: var(--muted, #67574a); line-height: 1.45; }
+.asset-explorer .asset-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.asset-explorer textarea { font-family: ui-monospace, monospace; }
+@media (max-width: 420px) {
+  .asset-explorer .asset-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .asset-explorer .asset-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 80px), 1fr)); }
+}
