@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {patterns,groups,preset,tile,image,ratio,buttonText,sheet,contrastSummary,typeScale} from "../public/engine.mjs";
-test("100 distinct vector options across 20 pattern families, plus plain",()=>{
+test("506 distinct SVG patterns, including the original 20 families, plus solid fill",()=>{
  assert.equal(groups.length,20);
  const keys=Object.keys(patterns).filter(v=>v!=="none");
- assert.equal(keys.length,100);
- assert.equal(new Set(keys.map(k=>tile(k,"#442211",100,13))).size,100);
+ assert.equal(keys.length,506);
+ assert.equal(new Set(keys.map(k=>patterns[k][0])).size,keys.length);
+ assert.equal(new Set(keys.map(k=>tile(k,"#442211",100,13))).size,keys.length);
  for(const p of keys)assert.match(tile(p,"#442211",100,13,"#ffccaa"),/^<svg.*<rect.*<\/svg>$/);
  assert.equal(image("none","#442211",100,13),"none");
  assert.throws(()=>tile("dots","bad",100,13));

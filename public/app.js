@@ -1,4 +1,4 @@
-import {patterns,fonts,palettes,preset,buttonText,tile,image,parts,sheet,motions,groups,contrastSummary,typeScale} from "./engine.mjs";
+import {patterns,patternKeys,matchPatterns,categoryOf,categories,fonts,palettes,preset,buttonText,tile,image,parts,sheet,motions,groups,contrastSummary,typeScale} from "./engine.mjs";
 const get=(id)=>document.getElementById(id);
 const defaults=()=>({pattern:"linen",size:100,strength:13,colors:preset("clay"),palette:"clay",theme:"light",font:"editorial",body:17,heading:54,leading:150,tracking:-4,weight:600,part:"button",radius:10,motion:"still",speed:250,width:62,frame:"fluid",gutter:32,spacing:16,align:"left",device:matchMedia("(max-width: 700px)").matches?"phone":"desktop",fontRoles:null});
 let s=defaults();
@@ -10,10 +10,17 @@ const make=(parent,key,label,bg,live)=>{
  const chip=document.createElement("span");chip.className=live?"pattern-chip":"color-chip";chip.setAttribute("aria-hidden","true");chip.style.backgroundImage=bg;
  n.append(chip,label);parent.append(n);return n;
 };
-const groupKeys=["none",...groups,...Object.keys(patterns).filter(k=>k!=="none"&&!groups.includes(k))];
+const groupKeys=["none",...groups,...patternKeys.filter(k=>!groups.includes(k))];
+get("pattern-total").textContent=patternKeys.length+" patterns in "+categories.length+" collections";
+get("open-background-panel").querySelector(".bg-launch-sample").style.backgroundImage=image("tile-santo-domingo","#fff3dc",50,93);
 for(const slot of ["a","b"]){
  const select=get("compare-"+slot);
- for(const key of ["none",...groups]){const item=document.createElement("option");item.value=key;item.textContent=patterns[key][0];select.append(item)}
+ select.add(new Option("Solid","none"));
+ for(const name of categories){
+  const group=Object.assign(document.createElement("optgroup"),{label:name});
+  for(const key of patternKeys.filter(k=>categoryOf(k)===name))group.append(new Option(patterns[key][0],key));
+  select.append(group);
+ }
  select.value=slot==="a"?"linen":"contour";
  select.addEventListener("change",drawPatternComparison);
 }
@@ -36,11 +43,11 @@ function drawPatternComparison(){
 const normalize=(str)=>str.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const pageSize=15;let page=0;
 function refreshCatalog(){
- const q=normalize(get("search").value), keys=groupKeys.filter(k=>normalize(patterns[k][0]).includes(q));
+ const q=normalize(get("search").value), keys=matchPatterns(groupKeys,q);
  const start=page*pageSize;
  get("swatches").replaceChildren();
  for(const key of keys.slice(start,start+pageSize)){
-  const b=make(get("swatches"),key,patterns[key][0],image(key,"#442a19",100,38),true);
+  const b=make(get("swatches"),key,patterns[key][0],image(key,"#442a19",Math.min(100,3600/patterns[key][1]),62),true);
   b.setAttribute("aria-pressed",String(key===s.pattern));
   b.addEventListener("click",()=>{s.pattern=key;render()});
  }
@@ -87,10 +94,19 @@ function viewLayout(){
  get("expand-preview").textContent=expanded?"Back to studio":"View full page";
  get("show-tools").hidden=expanded;get("toggle-editor").hidden=expanded;fitPreview();
 }
+function togglePatternPreview(enabled){
+ get("live-view").classList.toggle("pattern-alone",enabled);
+ get("pattern-only").textContent=enabled?"Show page":"Pattern only";
+ get("pattern-only").setAttribute("aria-pressed",String(enabled));
+ fitPreview();
+}
+get("pattern-only").addEventListener("click",()=>togglePatternPreview(!get("live-view").classList.contains("pattern-alone")));
 function selectTool(slug){
  if(Object.hasOwn(aliases,slug))slug=aliases[slug];
  const key=Object.hasOwn(routes,slug)?slug:"typography",[panel,title,desc]=routes[key];
  for(const tab of document.querySelectorAll("[data-panel]")){const selected=tab.dataset.panel===panel;tab.setAttribute("aria-pressed",String(selected));get(tab.dataset.panel).hidden=!selected}
+ get("pattern-only").hidden=key!=="backgrounds";
+ if(key!=="backgrounds")togglePatternPreview(false);
  document.title=title+" · UI Tools";get("editor").setAttribute("aria-label",title+": settings");
  if(key==="typography")queueMicrotask(loadTypography);
 }
@@ -214,7 +230,7 @@ get("download").addEventListener("click",()=>{
  const c=s.colors[s.theme],url=URL.createObjectURL(new Blob([tile(s.pattern,c["tile-ink"]??c.ink,s.size,s.strength,c.paper)],{type:"image/svg+xml"})),a=document.createElement("a");
  a.href=url;a.download="ui-tools-"+s.pattern+"-"+s.theme+".svg";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent="SVG ready."
 });
-get("reset").addEventListener("click",()=>{s=defaults();if(!get("blocks").hidden)s.part="single";get("trial-front").value=s.colors[s.theme].ink;get("trial-back").value=s.colors[s.theme].paper;get("scale-ratio").value="1.2";get("compare-a").value="linen";get("compare-b").value="contour";get("compare-theme").value="light";get("compare-strength").value="18";get("comparison-status").textContent="";drawTrial();inserted=[{kind:"button",id:0,radius:null}];nextId=1;typography?.reset?.();drawCanvas();get("insert-status").textContent="";page=0;get("search").value="";refreshCatalog();manual.hidden=true;status.textContent="Defaults restored.";render()});
+get("reset").addEventListener("click",()=>{togglePatternPreview(false);s=defaults();if(!get("blocks").hidden)s.part="single";get("trial-front").value=s.colors[s.theme].ink;get("trial-back").value=s.colors[s.theme].paper;get("scale-ratio").value="1.2";get("compare-a").value="linen";get("compare-b").value="contour";get("compare-theme").value="light";get("compare-strength").value="18";get("comparison-status").textContent="";drawTrial();inserted=[{kind:"button",id:0,radius:null}];nextId=1;typography?.reset?.();drawCanvas();get("insert-status").textContent="";page=0;get("search").value="";refreshCatalog();manual.hidden=true;status.textContent="Defaults restored.";render()});
 drawCanvas();refreshCatalog();render();drawTrial();
 
 let typography=null, typographyTask;
@@ -256,6 +272,8 @@ let explorerTask, extraExplorerTask, assetOpenVersion=0, assetLauncher=null;
 async function openAsset(kind,launcher){
  const seq=++assetOpenVersion;assetLauncher=launcher;
  setExplore(false);
+ dialog.classList.toggle("bg-open",kind==="backgrounds");
+ get("close-assets").textContent=kind==="backgrounds"?"Back to studio":"Close";
  get("asset-heading").textContent=({icons:"Icon Explorer",emoji:"Emoji Explorer",characters:"Character Explorer",backgrounds:"Background Explorer"})[kind];
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
@@ -268,7 +286,17 @@ async function openAsset(kind,launcher){
      if(kind==="characters")extra.openCharacterExplorer(assetHolder,s.fontRoles?.fontInline??fonts[s.font]);
      else extra.openBackgroundExplorer(assetHolder,{
        colors:s.colors,theme:s.theme,pattern:s.pattern,size:s.size,strength:s.strength,
-       onApply:(pattern,size,strength)=>{s.pattern=pattern;s.size=size;s.strength=strength;refreshCatalog();render();status.textContent="Pattern applied to the live page.";dialog.close()},
+       onApply:(pattern,size,strength,theme,paper,ink)=>{
+         Object.assign(s,{pattern,size,strength,theme});
+         const c=s.colors[theme];
+         if(c.paper!==paper||ink!==(c["tile-ink"]??c.ink)){
+           // Keep the studio's existing text panel legible, even on a dark new background.
+           if(c.paper!==paper)c.surface??=c.paper;
+           c.paper=paper;c["tile-ink"]=ink;s.palette="";
+         }
+         get("search").value="";page=Math.floor(groupKeys.indexOf(pattern)/pageSize);
+         refreshCatalog();render();status.textContent=patterns[pattern][0]+" applied to the live page.";dialog.close();
+       },
        onDownload:(value,filename)=>downloadFile(value,"image/svg+xml",filename)
      });
      return;
@@ -284,5 +312,14 @@ get("open-characters").addEventListener("click",(event)=>openAsset("characters",
 get("open-backgrounds").addEventListener("click",(event)=>openAsset("backgrounds",event.currentTarget));
 get("open-background-panel").addEventListener("click",(event)=>openAsset("backgrounds",event.currentTarget));
 get("close-assets").addEventListener("click",()=>dialog.close());
-dialog.addEventListener("keydown",(event)=>{if(event.key==="Escape"){event.preventDefault();dialog.close()}});
-dialog.addEventListener("close",()=>{assetOpenVersion++;if(assetLauncher?.getClientRects().length)assetLauncher.focus();else exploreToggle.focus()});
+dialog.addEventListener("keydown",(event)=>{if(event.key==="Escape"&&!event.defaultPrevented){event.preventDefault();dialog.close()}});
+dialog.addEventListener("close",()=>{assetOpenVersion++;
+ if(dialog.classList.contains("bg-open")){
+  dialog.classList.remove("bg-open");
+  assetHolder.replaceChildren();
+  const url=new URL(location.href);
+  if(url.searchParams.get("explore")==="patterns"){url.searchParams.delete("explore");history.replaceState(null,"",url)}
+ }
+ if(assetLauncher?.getClientRects().length)assetLauncher.focus();else exploreToggle.focus()});
+
+if(new URL(location.href).searchParams.get("explore")==="patterns")openAsset("backgrounds",get("open-background-panel"));

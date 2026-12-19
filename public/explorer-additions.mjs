@@ -1,5 +1,6 @@
 
-import {patterns,image,tile} from "./engine.mjs";
+import {patterns,categoryOf,matchPatterns} from "./engine.mjs";
+export {openBackgroundExplorer} from "./background-explorer.mjs";
 const families={
  quiet:["linen","noise","dots","basket"],
  geometric:["grid","checks","crosses","diamonds","rings","diagonals","deco","tess"],
@@ -24,16 +25,13 @@ export function findCharacters(q,group=""){
  return characters.filter(x=>(!group||x.group===group)&&(!n||x.glyph===q||code?.[1]===x.hex.toLowerCase()||n.split(/\s+/).every(w=>norm(x.name+" "+x.group).includes(w))));
 }
 export function findPatterns(q,mood=""){
- const n=norm(q);return Object.entries(patterns).filter(([key,entry])=>{
-  const family=entry[3]??key;
-  return (!mood||families[mood]?.includes(family))&&(!n||norm(entry[0]+" "+family).includes(n));
- });
+ const keys=Object.keys(patterns).filter(key=>!mood||families[mood]?.includes(patterns[key][3])||categoryOf(key)===mood);
+ return matchPatterns(keys,q).map(key=>[key,patterns[key]]);
 }
 const el=(tag,text,cls)=>{const o=document.createElement(tag);if(text!==undefined)o.textContent=text;if(cls)o.className=cls;return o};
 const button=(text,handler,cls)=>{const o=el("button",text,cls);o.type="button";o.addEventListener("click",handler);return o};
 const select=(choices,value)=>{const x=el("select");for(const [k,v] of choices){const option=el("option",v);option.value=k;x.append(option)}x.value=value??"";return x};
 const label=(name,input)=>{const l=el("label",name);l.append(input);return l};
-const range=(min,max,value)=>Object.assign(el("input"),{type:"range",min,max,value});
 function shell(container,kicker,title,description){
  const root=el("section",undefined,"studio-explorer");const intro=el("header",undefined,"explorer-hero");
  intro.append(el("p",kicker,"eyebrow"),el("h3",title),el("p",description));root.append(intro);container.replaceChildren(root);return root;
@@ -67,47 +65,4 @@ export function openCharacterExplorer(container,font){
   }
  }
  search.addEventListener("input",draw);group.addEventListener("change",draw);draw();search.focus({preventScroll:true});
-}
-export function openBackgroundExplorer(container,{colors,theme,pattern,size,strength,onApply,onDownload}){
- const root=shell(container,"PATTERN GALLERY","Set the tone behind the page.","See the pattern on its own, with no page or text on top. Adjust the gallery preview without changing the live page.");
- const search=Object.assign(el("input"),{type:"search",placeholder:"e.g. linen, contours or tiles"});
- const mood=select([["","All patterns"],["quiet","Quiet & tactile"],["geometric","Geometric"],["organic","Organic"],["expressive","Expressive"]]);
- const mode=select([["light","Light"],["dark","Dark"]],theme);
- const scale=range(50,200,size), intensity=range(3,55,strength);
- const toolbar=el("div",undefined,"explorer-filter");toolbar.append(label("Search backgrounds",search),label("Style",mood),label("Gallery theme",mode),label("Scale",scale),label("Intensity",intensity));root.append(toolbar);
- const figure=el("figure",undefined,"pattern-stage"), feature=el("div",undefined,"pattern-feature"),featureTitle=el("figcaption");
- feature.setAttribute("aria-hidden","true");figure.append(feature,featureTitle);root.append(figure);
- const count=el("p",undefined,"explorer-count"),grid=el("div",undefined,"pattern-gallery");
- const controls=el("div",undefined,"explorer-actions gallery-actions");
- const status=el("p",undefined,"explorer-status");status.setAttribute("role","status");
- let selected=pattern,page=0;
- const apply=button("Apply to studio",()=>onApply(selected,Number(scale.value),Number(intensity.value)),"primary");
- const download=button("Download SVG",()=>{
-  if(selected==="none")return;const c=colors[mode.value];onDownload(tile(selected,c["tile-ink"]??c.ink,Number(scale.value),Number(intensity.value),c.paper),"ui-tools-"+selected+"-"+mode.value+".svg");
-  status.textContent="SVG ready. The live page is unchanged.";
- });
- const pageSize=12;
- const previous=button("Previous",()=>{page--;draw()}),next=button("Next",()=>{page++;draw()});
- controls.append(apply,download,previous,next);root.append(controls,status,count,grid);
- function style(o,key){
-  const c=colors[mode.value];o.style.backgroundColor=c.paper;
-  o.style.backgroundImage=image(key,c["tile-ink"]??c.ink,Number(scale.value),Number(intensity.value));
-  o.style.setProperty("--explorer-paper",c.paper);o.style.setProperty("--explorer-ink",c.ink);
- }
- function draw(rebuild=true){
-  const items=findPatterns(search.value,mood.value),start=page*pageSize;
-  count.textContent=items.length?(start+1)+"–"+Math.min(items.length,start+pageSize)+" of "+items.length+" patterns":"No matching patterns";
-  previous.disabled=page===0;next.disabled=start+pageSize>=items.length;download.disabled=selected==="none";
-  featureTitle.textContent=patterns[selected][0];style(feature,selected);
-  if(!rebuild){for(const b of grid.children)b.setAttribute("aria-pressed",String(b.dataset.key===selected));return;}
-  grid.replaceChildren();
-  for(const [key,[title]] of items.slice(start,start+pageSize)){
-   const card=button(undefined,()=>{selected=key;draw(false)},"pattern-gallery-card"), swatch=el("span",undefined,"pattern-gallery-art");
-   swatch.setAttribute("aria-hidden","true");style(swatch,key);card.dataset.key=key;card.setAttribute("aria-pressed",String(key===selected));
-   card.append(swatch,el("strong",title));grid.append(card);
-  }
- }
- for(const control of [search,mood])control.addEventListener(control===search?"input":"change",()=>{page=0;draw()});
- for(const control of [mode,scale,intensity])control.addEventListener(control===mode?"change":"input",draw);
- draw();search.focus({preventScroll:true});
 }

@@ -1,3 +1,8 @@
+import {graphicPatterns} from "./graphic-patterns.mjs";
+import {organicPatterns} from "./organic-patterns.mjs";
+import {materialPatterns} from "./material-patterns.mjs";
+import {mosaicPatterns} from "./mosaic-patterns.mjs";
+
 export const patterns={
 linen:["Linen",24,'<path d="M2 0v24m6-24v24m8-24v24m6-24v24M0 3h24M0 11h24M0 15h24M0 21h24" stroke-width="1"/><path d="M5 0v24m7-24v24m7-24v24M0 7h24M0 18h24" opacity=".45" stroke-width="2"/>'],
 dots:["Dots",24,'<circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>'],
@@ -38,6 +43,25 @@ for(const [key,[label,n,shape]] of Object.entries(catalog)){
   if(w!==n) drawing='<g transform="scale('+w/n+')">'+drawing+'</g>';
   patterns[suffix?key+"-"+suffix.replaceAll(" ","-"):key]=[label+(suffix?" "+suffix:""),w,drawing,key];
  }
+}
+Object.assign(patterns, mosaicPatterns, graphicPatterns, organicPatterns, materialPatterns);
+export const categoryOf = key => key==="none" ? "Solid" : groups.includes(patterns[key][3]) ? "Essentials" : patterns[key][3];
+export const patternKeys = Object.keys(patterns).filter(key=>key!=="none");
+export const categories = [...new Set(patternKeys.map(categoryOf))].sort();
+const normalize = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const aliases = {
+  Essentials:"basic subtle simple texture original", Geometric:"geometry shapes abstract truchet",
+  Waves:"organic water lines sea", Deco:"art deco vintage retro", Technical:"engineering industrial blueprint",
+  Architectural:"architecture building", Halftone:"print dots", Textile:"weave fabric", Botanical:"organic flower leaves nature plant",
+  Celestial:"space astronomy star", Mosaic:"dominican tiles cement floor hydraulic mosaics mosaico baldosas caribbean"
+};
+const searchIndex = new Map(Object.keys(patterns).map(key=>{
+ const group=categoryOf(key);
+ return [key, normalize([patterns[key][0],group,aliases[group]].join(" "))];
+}));
+export function matchPatterns(keys, query){
+ const words=normalize(query).split(/\s+/);
+ return keys.filter(key=>words.every(word=>searchIndex.get(key).includes(word)));
 }
 export const motions={
  still:"", press:"scale(.965)", lift:"translateY(-4px)", tilt:"rotate(-2deg)", pulse:"scale(1.035)"
@@ -102,7 +126,7 @@ export function sheet(s){
   const c=s.colors[theme];
   blocks.push((theme==="light"?':root, [data-theme="light"]':'[data-theme="dark"]')+' {\n  --paper: '+c.paper+';\n  --ink: '+c.ink+';\n  --surface: '+(c.surface??c.paper)+';\n  --accent: '+c.accent+';\n  --button-text: '+buttonText(c.accent)+';\n  --ui-pattern: '+image(s.pattern,c["tile-ink"]??c.ink,s.size,s.strength)+';\n}');
  }
- blocks.push('.ui-page {\n  min-height: 100vh;\n  background: var(--paper) var(--ui-pattern) repeat;\n  color: var(--ink);\n  font: '+s.body+'px/'+((s.leading??150)/100)+' '+body+';\n}\n.ui-panel { background: var(--paper); padding: 1rem; }\n.ui-page h1 { font-size: '+s.heading+'px; line-height: 1.05; letter-spacing: '+((s.tracking??-4)/100)+'em; font-weight: '+(s.weight??600)+'; }\n.demo-button, .demo-card, .demo-field input { border: 1px solid currentColor; border-radius: var(--radius, '+s.radius+'px); padding: .55em .8em; font: inherit; }\n.demo-button { background: var(--accent); color: var(--button-text); border-color: var(--accent); }\n.demo-card p { margin: .25em 0; }\n.demo-field label { display: block; }\n.demo-field input { color: inherit; background: transparent; max-width: 100%; }');
+ blocks.push('.ui-page {\n  min-height: 100vh;\n  background: var(--paper) var(--ui-pattern) repeat;\n  color: var(--ink);\n  font: '+s.body+'px/'+((s.leading??150)/100)+' '+body+';\n}\n.ui-panel { background: var(--surface); padding: 1rem; }\n.ui-page h1 { font-size: '+s.heading+'px; line-height: 1.05; letter-spacing: '+((s.tracking??-4)/100)+'em; font-weight: '+(s.weight??600)+'; }\n.demo-button, .demo-card, .demo-field input { border: 1px solid currentColor; border-radius: var(--radius, '+s.radius+'px); padding: .55em .8em; font: inherit; }\n.demo-button { background: var(--accent); color: var(--button-text); border-color: var(--accent); }\n.demo-card p { margin: .25em 0; }\n.demo-field label { display: block; }\n.demo-field input { color: inherit; background: transparent; max-width: 100%; }');
  blocks.push('.demo-card { background: var(--surface, var(--paper)); }\n.ui-block-grid, .ui-split { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.75rem; }\n.ui-art { min-height:6rem; border-radius:var(--radius, .6rem); background:repeating-linear-gradient(135deg,var(--accent) 0 2px,var(--surface,var(--paper)) 2px 15px); }');
  blocks.push('.ui-page, .ui-page * { box-sizing: border-box; }\n.ui-page { padding: min('+padding+'px,5vw); }\n.ui-panel { max-width: '+frame+'; margin-inline:auto; color:var(--ink); border-radius:12px; text-align:'+align+'; }\n.ui-page :is(h1,h2,h3) { font-family: '+heading+'; }\n.demo-inline,.demo-kicker,.demo-nav span { font-family:'+inline+'; }\n.demo-copy { max-width: '+s.width+'ch; margin-inline:'+(align==="center"?"auto":"0")+'; }\n.ui-block-grid,.ui-split,.demo-builtins,.canvas-components { gap:'+spacing+'px; }\n.demo-builtins,.canvas-components { display:grid; margin-block:1em; }\n.demo-nav { display:flex; justify-content:space-between; gap:.65em; flex-wrap:wrap; border-bottom:1px solid currentColor; padding-block:.5em; }\n.demo-inline { border:1px solid currentColor; border-radius:.3em; padding:.05em .25em; }\n.demo-field input { width:min(100%,24ch); }');
  if(s.motion!=="still") blocks.push('.demo-button { transition: transform '+s.speed+'ms ease; }\n@media (prefers-reduced-motion: no-preference) { .demo-button'+(s.motion==="press"?':active':':is(:hover, :focus-visible)')+' { transform: '+motions[s.motion]+'; } }');
