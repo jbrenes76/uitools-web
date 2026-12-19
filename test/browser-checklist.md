@@ -8,3 +8,5 @@ Serve `public/` over local HTTP. Run these in a fresh tab before shipping UI cha
 - **Components:** Insert two cards and a two-panel block; remove one insert. Hide and restore the editor, and switch to the full-page view without clearing the remaining inserts.
 - **Assets:** Search for Arrow right in Icons and U+1F600 in Emoji. Confirm SVG, emoji and clipboard-denied fallback. On a small screen open Explore with the keyboard, close the catalog with Escape, and verify focus returns to Explore.
 - **Exports:** Open the downloaded SVG independently. Open the downloaded example HTML at 320 px with the network disconnected. Check the selected theme and inserted blocks. Insert a square button and a 24 px card, then change the editor radius. Verify both keep their own corners in the download; Google-hosted faces should fall back locally.
+
+- **Studio columns:** At 1440 and 1920 px, the rail, editor and preview take 10%, 40% and 50% of the width after gaps. On narrower desktops the rail stays at least 120 px. Test Typography and Colors at 1024 px, then hide/show the rail and editor and return from the full-page view. At 390 px the panels stack without horizontal overflow.
