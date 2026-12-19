@@ -41,3 +41,9 @@ test("design decisions use unrounded contrast and predictable type steps",()=>{
  assert.deepEqual(typeScale(16,1.25),[16,20,25,31]);
  assert.throws(()=>typeScale(16,0));
 });
+
+test("exported component radius respects the per-block custom property",()=>{
+ const css=sheet({colors:preset("clay"),pattern:"none",font:"editorial",body:17,heading:47,radius:10,width:56,motion:"still"});
+ assert.ok(css.includes("border-radius: var(--radius, 10px)"));
+ assert.ok(css.includes("border-radius:var(--radius, .6rem)"));
+});
