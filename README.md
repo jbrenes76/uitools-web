@@ -20,3 +20,7 @@ En Cloudflare Workers se puede conectar el repositorio y desplegar con `npx wran
 ## Referencias
 
 [IT Tools](https://it-tools.tech/) para la organización; [Pattern Monster](https://pattern.monster/) para el flujo de fondos; [Hero Patterns](https://heropatterns.com/), [MagicPattern](https://www.magicpattern.design/tools/css-backgrounds), [Uiverse](https://uiverse.io/) y [CodePen](https://codepen.io/) como inspiración. El catálogo se dibuja con código propio, sin copiar ilustraciones de terceros ni cargar fuentes o librerías externas.
+
+## Espacio de trabajo
+
+Tres columnas: herramientas, editor y página de muestra. Se pueden ocultar el editor y la navegación. «Ver página completa» conserva los cambios mientras oculta los paneles. Las herramientas son enlazables, por ejemplo `?herramienta=componentes`. En Componentes puedes probar una pieza e insertarla o retirarla del lienzo. La edición vive en la pestaña actual.

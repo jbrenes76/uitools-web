@@ -12,16 +12,12 @@
 <body>
 <header class="mast"><a class="brand" href="./" aria-label="UI Tools, inicio"><img src="./mark.svg" alt="" width="34" height="34"> UI Tools</a><span>Una utilidad de POD.DO</span></header>
 <main class="wrap">
-  <header class="intro">
-    <p class="eyebrow">ESTUDIO VISUAL PARA LA WEB</p>
-    <h1>Diseña tu web<br><em>a la vista.</em></h1>
-    <p>Prueba un fondo, combina colores y ponle letra a tus ideas. No tienes que escribir código para empezar.</p>
-  </header>
+  <div class="worktop"><div><p class="eyebrow">ESTUDIO VISUAL · UI TOOLS</p><h1 id="tool-title">Fondos</h1><p id="tool-description"></p></div><div class="work-actions"><button type="button" id="show-tools" aria-controls="tools-nav" aria-expanded="true">Herramientas</button><button type="button" id="toggle-editor" aria-controls="editor" aria-expanded="true">Ocultar editor</button><button type="button" id="expand-preview" aria-pressed="false">Ver página completa</button></div></div>
   <div class="studio">
-    <section class="settings" aria-label="Herramientas de diseño">
-      <div class="tabs" role="group" aria-label="Categorías"><strong class="rail-title">HERRAMIENTAS</strong>
-        <button type="button" data-panel="patterns" aria-pressed="true">Fondos</button><button type="button" data-panel="colors" aria-pressed="false">Colores</button><button type="button" data-panel="type" aria-pressed="false">Tipografía</button><button type="button" data-panel="parts" aria-pressed="false">Componentes</button><button type="button" data-panel="motion" aria-pressed="false">Animación</button><button type="button" data-panel="layout" aria-pressed="false">Composición</button><a class="rail-link" href="#referencias">Referencias ↗</a>
-      </div>
+    <nav class="tabs" id="tools-nav" aria-label="Herramientas de diseño"><strong class="rail-title">HERRAMIENTAS</strong>
+        <button type="button" data-panel="patterns" aria-pressed="true">Fondos</button><button type="button" data-panel="colors" aria-pressed="false">Colores</button><button type="button" data-panel="type" aria-pressed="false">Tipografía</button><button type="button" data-panel="parts" aria-pressed="false">Componentes</button><button type="button" data-panel="motion" aria-pressed="false">Animación</button><button type="button" data-panel="layout" aria-pressed="false">Composición</button><a class="rail-link" href="#referencias">Referencias ↓</a>
+    </nav>
+    <section class="settings" id="editor" aria-label="Ajustes de la herramienta">
       <div id="patterns" class="panel">
         <h2>Fondos sin fotos</h2><p>Patrones que se repiten sin cortes. Son vectores o CSS, no fotografías.</p>
         <label for="search">Buscar en el catálogo</label><input class="filter" id="search" type="search" placeholder="Lino, relieve, ondas…"><div class="swatches" id="swatches" role="group" aria-label="Patrones"></div><div class="pagination" aria-label="Páginas de patrones"><button type="button" id="prev">Anterior</button><output id="results" aria-live="polite"></output><button type="button" id="next">Siguiente</button></div>
@@ -45,10 +41,10 @@
         <label for="title-size">Tamaño del título <output id="title-size-value" for="title-size"></output></label><input id="title-size" type="range" min="30" max="68" value="54">
       </div>
       <div id="parts" class="panel" hidden>
-        <h2>Piezas para tu página</h2><p>Elige una pieza, ajusta sus bordes y copia su HTML.</p>
+        <h2>Piezas para tu página</h2><p>Elige una pieza, ajústala aquí y después insértala en la página de muestra.</p>
         <label for="part">Pieza</label><select id="part"><option value="button">Botón</option><option value="card">Tarjeta</option><option value="field">Campo de formulario</option></select>
         <label for="radius">Redondez <output id="radius-value" for="radius"></output></label><input id="radius" type="range" min="0" max="36" value="10">
-        <button type="button" class="quiet" id="copy-part">Copiar componente HTML</button>
+        <div id="part-sample" class="part-sample" aria-label="Muestra del componente"></div><div class="insert-actions"><button type="button" class="primary" id="insert-part">Insertar en la página</button><button type="button" id="copy-part">Copiar HTML</button></div><p id="insert-status" role="status"></p>
       </div>
       <div id="motion" class="panel" hidden>
         <h2>Movimiento con intención</h2><p>Prueba el botón con el cursor o el teclado. Si tu sistema prefiere menos movimiento, se mantiene quieto.</p>
@@ -73,7 +69,7 @@
             <p class="demo-kicker">UNA PÁGINA DE MUESTRA</p>
             <h2>Las buenas ideas merecen espacio.</h2>
             <p>Una página sencilla, hecha para descubrir qué se siente bien antes de publicarla.</p>
-            <div id="component"></div>
+            <div id="component" class="canvas-components"></div>
           </div>
         </div>
       </div>
