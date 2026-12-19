@@ -92,6 +92,7 @@ const style = [
   ".uit-cd-chip{width:100%;height:1.75rem;border-radius:.28rem;border:1px solid #6e665d}",
   ".uit-cd-actions{justify-content:space-between}",
   ".uit-cd-actions output{font: .76rem ui-monospace,monospace}",
+  ".uit-cd-pane textarea{width:100%;padding:.35rem;border:1px solid var(--line,#d9d0c3);border-radius:6px;background:var(--sheet,#fffdf8);color:var(--text,#251e18)}",
   ".uit-cd-guide dl{margin:.25rem 0;font-size:.84rem}",
   ".uit-cd-guide dt{font-weight:760;margin:.65rem 0 .12rem}",
   ".uit-cd-guide dd{margin:0;color:var(--muted,#66574b);line-height:1.4}",
@@ -134,7 +135,8 @@ export function initColorTools({ container, getAccent, onApply, externalNavigati
     '<p data-cd="explain"></p>',
     '<div class="uit-cd-palette" role="group" aria-label="Suggested colors" data-cd="palette"></div>',
     '<div class="uit-cd-actions"><output data-cd="selected"></output>',
-    '<button type="button" class="primary" data-cd="apply">Apply as accent</button></div>',
+    '<button type="button" data-cd="copy-hex">Copy HEX</button><button type="button" data-cd="copy-palette">Copy palette</button><button type="button" class="primary" data-cd="apply">Apply as accent</button></div>',
+    '<textarea rows="3" data-cd="manual" aria-label="Palette text to copy manually" readonly hidden></textarea>',
     '<p class="uit-cd-status" role="status" data-cd="status"></p></div>',
     '<div class="uit-cd-pane uit-cd-guide" data-pane="guide" hidden>',
     '<h3>Give colors jobs</h3>',
@@ -168,7 +170,9 @@ export function initColorTools({ container, getAccent, onApply, externalNavigati
     for (const [i, marker] of [...wheel.children].entries()) marker.dataset.selected = String(i === active);
     const hex = items[active]?.hex;
     selected.textContent = hex ? "Selected " + hex.toUpperCase() : "";
-    apply.disabled = !hex || typeof onApply !== "function" || Boolean(field.getAttribute("aria-invalid") === "true");
+    const invalid=Boolean(field.getAttribute("aria-invalid")==="true");
+    apply.disabled=!hex||typeof onApply!=="function"||invalid;
+    q("copy-hex").disabled=!hex||invalid;q("copy-palette").disabled=!items.length||invalid;
   }
 
   function paintSwatches() {
@@ -229,7 +233,7 @@ export function initColorTools({ container, getAccent, onApply, externalNavigati
   }
 
   function setView(next) {
-    view = next;
+    q("manual").hidden=true;view = next;
     for (const button of views) button.setAttribute("aria-pressed", String(button.dataset.view === view));
     const tones = view === "tones";
     guide.hidden = view !== "guide";
@@ -274,6 +278,13 @@ export function initColorTools({ container, getAccent, onApply, externalNavigati
     paintSwatches();
     writeStatus("");
   });
+  async function copyColor(value,label){
+    const manual=q("manual");
+    try{await navigator.clipboard.writeText(value);manual.hidden=true;writeStatus(label+" copied. The page is unchanged.")}
+    catch{manual.value=value;manual.hidden=false;manual.focus();manual.select();writeStatus("Select and copy the text manually. The page is unchanged.")}
+  }
+  q("copy-hex").addEventListener("click",()=>{if(items[active])void copyColor(items[active].hex.toUpperCase(),"HEX color")});
+  q("copy-palette").addEventListener("click",()=>{if(items.length)void copyColor(items.map(item=>item.hex.toUpperCase()).join(", "),"Palette")});
   function refreshFromAccent() {
     const latest = currentAccent();
     if (!latest) return false;

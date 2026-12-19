@@ -5,7 +5,7 @@ A lightweight, English-language design studio for making web design decisions qu
 ## Using the studio
 
 - **Typography**: search Google Fonts by name, browse by category or writing system, assign different heading/body/inline roles, and test pairings. Type scale changes sizes, spacing, line height, and heading weight. System fonts work without network access; Google font files are requested only when you explicitly preview or apply a font.
-- **Colors**: edit the active Light or Dark theme, apply a two-theme preset, compare color harmonies or tints, and check contrast against the actual opaque text surface or button fill. Exploring a swatch does not change the canvas until you apply it.
+- **Colors**: edit the active Light or Dark theme, apply a two-theme preset, compare and copy color harmonies or tints, and check contrast against the actual opaque text surface or button fill. Exploring a swatch does not change the canvas until you apply it.
 - **Backgrounds**: explore 100 SVG pattern variations plus solid fill, adjust the scale and ink intensity, or compare surfaces in either theme before applying one.
 - **Components & blocks**: preview and insert a button, a card or a field, or build the page from one-panel, two-panel, and text-plus-visual blocks. These edits stay in the current tab.
 - **Motion**: choose short hover/focus effects or press feedback; the canvas and exported CSS honor reduced motion.
