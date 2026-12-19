@@ -1,0 +1,88 @@
+export const patterns={
+linen:["Lino",24,'<path d="M2 0v24m6-24v24m8-24v24m6-24v24M0 3h24M0 11h24M0 15h24M0 21h24" stroke-width="1"/><path d="M5 0v24m7-24v24m7-24v24M0 7h24M0 18h24" opacity=".45" stroke-width="2"/>'],
+dots:["Puntos",24,'<circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>'],
+grid:["Cuadrícula",32,'<path d="M0 .5h32M.5 0v32" stroke-width="1"/><path d="M16.5 0v32M0 16.5h32" opacity=".55" stroke-width="1"/>'],
+contour:["Relieve",110,'<path d="M-10 74Q18 50 42 73t78 0m-130-16Q18 33 42 56t78 0m-130-17Q18 15 42 38t78 0m-130-16Q18-2 42 21t78 0m-130 69q28-24 52-1t78 0m-130 18q28-24 52-1t78 0" stroke-width="1.2"/>'],
+zig:["Zigzag",48,'<path d="m-24 18 24 12 24-12 24 12 24-12M-24 6 0 18 24 6l24 12 24-12m-96 24L0 42l24-12 24 12 24-12" stroke-width="1.4"/>'],
+none:["Liso",24,""]
+};
+// Original vector swatches. Each drawing is one repeatable tile.
+const catalog={
+  linen:patterns.linen,dots:patterns.dots,grid:patterns.grid,
+  contour:["Relieve",120,'<path d="M0 0c30 0 30 10 60 10s30-10 60-10M0 24c30 0 30-14 60-14s30 14 60 14M0 48c30 0 30 13 60 13s30-13 60-13M0 72c30 0 30 14 60 14s30-14 60-14M0 96c30 0 30-8 60-8s30 8 60 8M0 120c30 0 30 10 60 10s30-10 60-10" stroke-width="1.4"/><path d="M0-12c30 0 30 10 60 10s30-10 60-10M0 12c30 0 30 10 60 10s30-10 60-10M0 60c30 0 30 14 60 14s30-14 60-14M0 84c30 0 30-8 60-8s30 8 60 8M0 108c30 0 30 10 60 10s30-10 60-10" opacity=".55"/>'],
+  zig:["Zigzag",48,'<path d="M0 6 24 18 48 6M0 18l24 12 24-12M0 30l24 12 24-12M0 42l24 12 24-12M0-6 24 6 48-6" stroke-width="1.4"/>'],
+  diagonals:["Diagonales",24,'<path d="M-12 12 12-12m-12 36L24 0M12 36l24-24" stroke-width="1.3"/>'],
+  checks:["Damas",32,'<path d="M0 0h16v16H0zm16 16h16v16H16z" fill="currentColor" stroke="none"/>'],
+  crosses:["Cruces",24,'<path d="M12 7v10m-5-5h10" stroke-width="1.4"/>'],
+  diamonds:["Rombos",30,'<path d="m15 2 13 13-13 13L2 15Z" stroke-width="1.2"/>'],
+  rings:["Anillos",32,'<circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="6" opacity=".55"/>'],
+  brick:["Ladrillo",48,'<path d="M0 .5h48M0 24.5h48m-24-24v24M.5 24v24" stroke-width="1.4"/>'],
+  circuit:["Circuito",56,'<path d="M0 28h13l10-10h12m21 10H43L33 38H21M28 0v7l10 10m-10 39v-7L18 39"/><circle cx="38" cy="17" r="3"/><circle cx="18" cy="39" r="3"/>'],
+  basket:["Canasta",48,'<path d="M5 0v24m6-24v24m6-24v24M24 6h24m-24 6h24m-24 6h24M0 30h24M0 36h24M0 42h24m6-18v24m6-24v24m6-24v24" stroke-width="2"/>'],
+  stars:["Estrellas",42,'<path d="m21 5 4 12 12 4-12 4-4 12-4-12L5 21l12-4z" stroke-width="1.3"/>'],
+  noise:["Grano",46,'<path d="M2 4h1m16-2h2m17 4h1m-29 5h1m19 4h1m12 3h1m-41 1h1m13 4h1m8 5h1m12 3h2m-34 3h2m10 6h1m13 3h1m10-4h1M5 44h1" stroke-width="1.5" stroke-linecap="round"/>'],
+  deco:["Art déco",56,'<path d="M0 56 28 2l28 54M9 56 28 19l19 37m-28 0 9-18 9 18" stroke-width="1.2"/>'],
+  waves:["Ondas",48,'<path d="M0 10c8 0 16-6 24-6s16 6 24 6M0 22c8 0 16-6 24-6s16 6 24 6M0 34c8 0 16-6 24-6s16 6 24 6M0 46c8 0 16-6 24-6s16 6 24 6" stroke-width="1.4"/>'],
+  tess:["Mosaico",48,'<path d="M0 0l48 48m0-48L0 48M0 24h48M24 0v48" stroke-width="1.1"/>'],
+  scales:["Escamas",48,'<path d="M0 0q12 24 24 0 12 24 24 0M-12 12q12 24 24 0 12 24 24 0 12 24 24 0M0 24q12 24 24 0 12 24 24 0M-12 36q12 24 24 0 12 24 24 0 12 24 24 0" stroke-width="1.15"/>'],
+  bubbles:["Burbujas",50,'<circle cx="14" cy="13" r="8"/><circle cx="36" cy="36" r="10"/><circle cx="38" cy="10" r="3"/><circle cx="10" cy="37" r="4"/>']
+};
+const editions=[["",1,1,0],["fino",.7,.65,0],["amplio",1.45,1,0],["dúo",1,1,1],["con trama",1,1,2]];
+export const groups=Object.keys(catalog);
+for(const [key,[label,n,shape]] of Object.entries(catalog)){
+ for(const [suffix,scale,width,variant] of editions){
+  const w=Math.round(n*scale);
+  let drawing=shape.replace(/stroke-width="([\d.]+)"/g,(_,x)=>'stroke-width="'+(+x*width).toFixed(2)+'"');
+  if(variant===1) drawing='<g opacity=".4"><g transform="translate('+n/2+' '+n/2+')">'+drawing+'</g><g transform="translate('+(-n/2)+' '+n/2+')">'+drawing+'</g><g transform="translate('+n/2+' '+(-n/2)+')">'+drawing+'</g><g transform="translate('+(-n/2)+' '+(-n/2)+')">'+drawing+'</g></g>'+drawing;
+  if(variant===2) drawing='<path d="M0 .5H'+n+'M.5 0v'+n+'" stroke-width=".7" opacity=".45"/>'+'<g transform="translate('+n+' 0) scale(-1 1)">'+drawing+'</g>';
+  if(w!==n) drawing='<g transform="scale('+w/n+')">'+drawing+'</g>';
+  patterns[suffix?key+"-"+suffix.replaceAll(" ","-"):key]=[label+(suffix?" "+suffix:""),w,drawing,key];
+ }
+}
+export const motions={
+ still:"", lift:"translateY(-4px)", tilt:"rotate(-2deg)", pulse:"scale(1.035)"
+};
+export const motionNames={still:"Sin movimiento",lift:"Levantar",tilt:"Inclinar",pulse:"Pulso suave"};
+export const fonts={
+editorial:"Georgia, 'Times New Roman', serif",
+clean:"system-ui, sans-serif",
+mono:"ui-monospace, Consolas, monospace"
+};
+const dark={paper:"#201b1a",ink:"#f7ebdc",accent:"#ec9479"};
+export const palettes={
+clay:["Arcilla","#faf8f1","#201c17","#a33520",dark],
+ocean:["Atlántico","#eff8fb","#132b37","#176580",{paper:"#142833",ink:"#e1f3fa",accent:"#72cbe4"}],
+forest:["Pinar","#f2f5e8","#202819","#426333",{paper:"#1e281c",ink:"#eaf1df",accent:"#acd28b"}],
+ orange:["Naranja vivo","#fff7ed","#24160e","#fd7300",{paper:"#211812",ink:"#fff2e4",accent:"#fd7300"}]
+};
+export const preset=(key)=>{const [,paper,ink,accent,d]=palettes[key];return {light:{paper,ink,accent},dark:{...d}}};
+const isHex=(s)=>/^#[\da-f]{6}$/i.test(s);
+function lum(hex){
+ if(!isHex(hex)) throw new TypeError("Color inválido");
+ const c=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ return c[0]*.2126+c[1]*.7152+c[2]*.0722
+}
+export function ratio(a,b){const u=lum(a),v=lum(b);return (Math.max(u,v)+.05)/(Math.min(u,v)+.05)}
+export const buttonText=(bg)=>ratio(bg,"#ffffff")>=ratio(bg,"#151210")?"#ffffff":"#151210";
+export function tile(key,ink,size,strength,paper){
+ if(!patterns[key]||!isHex(ink)||!(Number(size)>0)||!(Number(strength)>=0&&Number(strength)<=100)||paper&&!isHex(paper))throw new TypeError("Parámetros de patrón inválidos");
+ const [,n,shape]=patterns[key], px=Math.max(1,Math.round(n*size/100));
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+px+'" height="'+px+'" viewBox="0 0 '+n+' '+n+'">'+(paper?'<rect width="100%" height="100%" fill="'+paper+'"/>':'')+'<g color="'+ink+'" fill="none" stroke="currentColor" opacity="'+strength/100+'">'+shape+'</g></svg>';
+}
+export const image=(...args)=>args[0]==="none"?"none":'url("data:image/svg+xml,'+encodeURIComponent(tile(...args))+'")';
+export const parts={
+ button:'<button class="demo-button" type="button">Explorar notas</button>',
+ card:'<article class="demo-card"><strong>Una nota de campo</strong><p>Guarda esa pequeña idea que no quieres perder.</p></article>',
+ field:'<div class="demo-field"><label for="ui-tools-email">Correo electrónico</label><input id="ui-tools-email" type="email" placeholder="nombre@ejemplo.com"></div>'
+};
+export function sheet(s){
+ const blocks=["/* UI Tools · Añade data-theme=\"dark\" al contenedor para el modo oscuro. */"];
+ for(const theme of ["light","dark"]){
+  const c=s.colors[theme];
+  blocks.push((theme==="light"?':root, [data-theme="light"]':'[data-theme="dark"]')+' {\n  --paper: '+c.paper+';\n  --ink: '+c.ink+';\n  --accent: '+c.accent+';\n  --button-text: '+buttonText(c.accent)+';\n  --ui-pattern: '+image(s.pattern,c.ink,s.size,s.strength)+';\n}');
+ }
+ blocks.push('.ui-page {\n  min-height: 100vh;\n  background: var(--paper) var(--ui-pattern) repeat;\n  color: var(--ink);\n  font: '+s.body+'px/1.5 '+fonts[s.font]+';\n}\n.ui-panel { background: var(--paper); padding: 1rem; }\n.ui-page h1 { font-size: '+s.heading+'px; line-height: 1.05; }\n.demo-button, .demo-card, .demo-field input { border: 1px solid currentColor; border-radius: '+s.radius+'px; padding: .55em .8em; font: inherit; }\n.demo-button { background: var(--accent); color: var(--button-text); border-color: var(--accent); }\n.demo-card p { margin: .25em 0; }\n.demo-field label { display: block; }\n.demo-field input { color: inherit; background: transparent; max-width: 100%; }');
+ blocks.push('.ui-panel { max-width: '+s.width+'ch; margin-inline: auto; }');
+ if(s.motion!=="still") blocks.push('.demo-button { transition: transform '+s.speed+'ms ease; }\n@media (prefers-reduced-motion: no-preference) { .demo-button:is(:hover, :focus-visible) { transform: '+motions[s.motion]+'; } }');
+ return blocks.join('\n\n');
+}

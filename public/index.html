@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Diseña la parte visual de tu web: patrones livianos, colores, tipografía y componentes. Prueba antes de copiar.">
+<title>UI Tools · Diseña tu web a la vista</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" type="module"></script>
+</head>
+<body>
+<header class="mast"><a class="brand" href="./" aria-label="UI Tools, inicio"><img src="./mark.svg" alt="" width="34" height="34"> UI Tools</a><span>Una utilidad de POD.DO</span></header>
+<main class="wrap">
+  <header class="intro">
+    <p class="eyebrow">ESTUDIO VISUAL PARA LA WEB</p>
+    <h1>Diseña tu web<br><em>a la vista.</em></h1>
+    <p>Prueba un fondo, combina colores y ponle letra a tus ideas. No tienes que escribir código para empezar.</p>
+  </header>
+  <div class="studio">
+    <section class="settings" aria-label="Herramientas de diseño">
+      <div class="tabs" role="group" aria-label="Categorías"><strong class="rail-title">HERRAMIENTAS</strong>
+        <button type="button" data-panel="patterns" aria-pressed="true">Fondos</button><button type="button" data-panel="colors" aria-pressed="false">Colores</button><button type="button" data-panel="type" aria-pressed="false">Tipografía</button><button type="button" data-panel="parts" aria-pressed="false">Componentes</button><button type="button" data-panel="motion" aria-pressed="false">Animación</button><button type="button" data-panel="layout" aria-pressed="false">Composición</button><a class="rail-link" href="#referencias">Referencias ↗</a>
+      </div>
+      <div id="patterns" class="panel">
+        <h2>Fondos sin fotos</h2><p>Patrones que se repiten sin cortes. Son vectores o CSS, no fotografías.</p>
+        <label for="search">Buscar en el catálogo</label><input class="filter" id="search" type="search" placeholder="Lino, relieve, ondas…"><div class="swatches" id="swatches" role="group" aria-label="Patrones"></div><div class="pagination" aria-label="Páginas de patrones"><button type="button" id="prev">Anterior</button><output id="results" aria-live="polite"></output><button type="button" id="next">Siguiente</button></div>
+        <label for="size">Tamaño <output id="size-value" for="size"></output></label><input id="size" type="range" min="50" max="200" step="5" value="100">
+        <label for="strength">Intensidad <output id="strength-value" for="strength"></output></label><input id="strength" type="range" min="3" max="55" value="13">
+      </div>
+      <div id="colors" class="panel" hidden>
+        <h2>Colores que se leen</h2><p>Escoge una combinación y comprueba el contraste con el fondo de lectura.</p>
+        <div class="palettes" id="palettes" role="group" aria-label="Paletas"></div>
+        <div class="color-grid">
+          <label for="paper">Papel <input id="paper" type="color" value="#faf8f1"></label>
+          <label for="ink">Texto <input id="ink" type="color" value="#201c17"></label>
+          <label for="accent">Acento <input id="accent" type="color" value="#a33520"></label>
+        </div>
+        <p id="contrast" class="contrast" aria-live="polite"></p>
+      </div>
+      <div id="type" class="panel" hidden>
+        <h2>Dale voz al texto</h2><p>Prueba el título, el menú y el cuerpo sobre la misma página.</p>
+        <label for="font">Familia</label><select id="font"><option value="editorial">Editorial · Georgia</option><option value="clean">Limpia · Sistema</option><option value="mono">Técnica · Monoespaciada</option></select>
+        <label for="body-size">Tamaño del texto <output id="body-size-value" for="body-size"></output></label><input id="body-size" type="range" min="14" max="23" value="17">
+        <label for="title-size">Tamaño del título <output id="title-size-value" for="title-size"></output></label><input id="title-size" type="range" min="30" max="68" value="54">
+      </div>
+      <div id="parts" class="panel" hidden>
+        <h2>Piezas para tu página</h2><p>Elige una pieza, ajusta sus bordes y copia su HTML.</p>
+        <label for="part">Pieza</label><select id="part"><option value="button">Botón</option><option value="card">Tarjeta</option><option value="field">Campo de formulario</option></select>
+        <label for="radius">Redondez <output id="radius-value" for="radius"></output></label><input id="radius" type="range" min="0" max="36" value="10">
+        <button type="button" class="quiet" id="copy-part">Copiar componente HTML</button>
+      </div>
+      <div id="motion" class="panel" hidden>
+        <h2>Movimiento con intención</h2><p>Prueba el botón con el cursor o el teclado. Si tu sistema prefiere menos movimiento, se mantiene quieto.</p>
+        <label for="motion-choice">Efecto</label><select id="motion-choice"><option value="still">Sin movimiento</option><option value="lift">Levantar</option><option value="tilt">Inclinar</option><option value="pulse">Pulso suave</option></select>
+        <label for="speed">Duración <output id="speed-value" for="speed"></output></label><input id="speed" type="range" min="100" max="650" step="25" value="250">
+      </div>
+      <div id="layout" class="panel" hidden>
+        <h2>Composición y aire</h2><p>Controla cuán ancha es la caja de lectura. Compárala en escritorio y en una vista angosta de teléfono.</p>
+        <label for="width">Ancho de lectura <output id="width-value" for="width"></output></label><input id="width" type="range" min="34" max="72" value="62">
+        <button id="phone" type="button" aria-pressed="false">Vista de teléfono</button>
+      </div>
+    </section>
+    <section class="viewer" aria-label="Vista previa">
+      <div class="preview-bar">
+        <span><i aria-hidden="true"></i> VISTA PREVIA</span>
+        <div class="switches" role="group" aria-label="Tema de la vista previa"><button type="button" data-theme="light" aria-pressed="true">Claro</button><button type="button" data-theme="dark" aria-pressed="false">Oscuro</button></div>
+      </div>
+      <div class="preview" id="preview">
+        <div class="demo">
+          <div class="demo-nav"><strong>Estudio Norte</strong><span>Inicio&nbsp;&nbsp; · &nbsp;&nbsp;Notas</span></div>
+          <div class="demo-body">
+            <p class="demo-kicker">UNA PÁGINA DE MUESTRA</p>
+            <h2>Las buenas ideas merecen espacio.</h2>
+            <p>Una página sencilla, hecha para descubrir qué se siente bien antes de publicarla.</p>
+            <div id="component"></div>
+          </div>
+        </div>
+      </div>
+      <div class="actions"><button type="button" id="copy-css" class="primary">Copiar CSS</button><button type="button" id="download">Descargar SVG</button><button type="button" id="reset" class="plain">Restablecer</button><span id="status" role="status"></span></div>
+      <textarea id="manual-copy" rows="4" hidden aria-label="Código para copiar manualmente" readonly></textarea>
+    </section>
+  </div>
+  <section class="references" id="referencias">
+    <p class="eyebrow">PARA SEGUIR EXPLORANDO</p><h2>Fuentes de inspiración</h2>
+    <ul>
+      <li><a href="https://it-tools.tech/">IT Tools</a><span>Organización por familias de herramientas.</span></li>
+      <li><a href="https://pattern.monster/">Pattern Monster</a><span>Edición de patrones repetibles y exportación SVG.</span></li>
+      <li><a href="https://heropatterns.com/">Hero Patterns</a><span>Fondos vectoriales listos para web.</span></li>
+      <li><a href="https://www.magicpattern.design/tools/css-backgrounds">MagicPattern</a><span>Fondos geométricos hechos con CSS.</span></li>
+      <li><a href="https://uiverse.io/">Uiverse</a><span>Ideas para controles, tarjetas y botones.</span></li>
+      <li><a href="https://codepen.io/">CodePen</a><span>Experimentos de diseño y movimiento.</span></li>
+    </ul>
+  </section>
+</main>
+<footer class="foot wrap"><span>UI Tools · Elige. Prueba. Copia.</span><span>Inspiración: <a href="https://pattern.monster/">Pattern Monster</a> y <a href="https://uiverse.io/">Uiverse</a>.</span></footer>
+</body></html>
