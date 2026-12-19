@@ -66,7 +66,7 @@ export function openCharacterExplorer(container,font){
    item.append(tools);grid.append(item);
   }
  }
- search.addEventListener("input",draw);group.addEventListener("change",draw);draw();search.focus();
+ search.addEventListener("input",draw);group.addEventListener("change",draw);draw();search.focus({preventScroll:true});
 }
 export function openBackgroundExplorer(container,{colors,theme,pattern,size,strength,onApply,onDownload}){
  const root=shell(container,"PATTERN GALLERY","Set the tone behind the page.","See the pattern on its own, with no page or text on top. Adjust the gallery preview without changing the live page.");
@@ -109,5 +109,5 @@ export function openBackgroundExplorer(container,{colors,theme,pattern,size,stre
  }
  for(const control of [search,mood])control.addEventListener(control===search?"input":"change",()=>{page=0;draw()});
  for(const control of [mode,scale,intensity])control.addEventListener(control===mode?"change":"input",draw);
- draw();search.focus();
+ draw();search.focus({preventScroll:true});
 }

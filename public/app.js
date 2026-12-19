@@ -258,6 +258,7 @@ async function openAsset(kind,launcher){
  setExplore(false);
  get("asset-heading").textContent=({icons:"Icon Explorer",emoji:"Emoji Explorer",characters:"Character Explorer",backgrounds:"Background Explorer"})[kind];
  if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
  assetHolder.textContent="Loading the explorer…";
  try{
    if(kind==="characters"||kind==="backgrounds"){
