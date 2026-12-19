@@ -252,21 +252,36 @@ document.querySelector(".explore-control").addEventListener("keydown",event=>{if
 get("jump-preview").addEventListener("click",()=>{const el=get("live-view");el.scrollIntoView({block:"start"});el.tabIndex=-1;el.focus({preventScroll:true})});
 const mast=document.querySelector(".mast");
 new ResizeObserver(()=>document.body.style.setProperty("--studio-top",Math.ceil(mast.getBoundingClientRect().height+10)+"px")).observe(mast);
-let explorerTask, assetOpenVersion=0, assetLauncher=null;
+let explorerTask, extraExplorerTask, assetOpenVersion=0, assetLauncher=null;
 async function openAsset(kind,launcher){
  const seq=++assetOpenVersion;assetLauncher=launcher;
  setExplore(false);
- get("asset-heading").textContent=kind==="icons"?"Icon Explorer":"Emoji Explorer";
+ get("asset-heading").textContent=({icons:"Icon Explorer",emoji:"Emoji Explorer",characters:"Character Explorer",backgrounds:"Background Explorer"})[kind];
  if(!dialog.open)dialog.showModal();
- if(!explorerTask)assetHolder.textContent="Loading the catalog…";
+ assetHolder.textContent="Loading the explorer…";
  try{
+   if(kind==="characters"||kind==="backgrounds"){
+     if(!extraExplorerTask)extraExplorerTask=import("./explorer-additions.mjs");
+     const extra=await extraExplorerTask;
+     if(seq!==assetOpenVersion||!dialog.open)return;
+     if(kind==="characters")extra.openCharacterExplorer(assetHolder,s.fontRoles?.fontInline??fonts[s.font]);
+     else extra.openBackgroundExplorer(assetHolder,{
+       colors:s.colors,theme:s.theme,pattern:s.pattern,size:s.size,strength:s.strength,
+       onApply:(pattern,size,strength)=>{s.pattern=pattern;s.size=size;s.strength=strength;refreshCatalog();render();status.textContent="Pattern applied to the live page.";dialog.close()},
+       onDownload:(value,filename)=>downloadFile(value,"image/svg+xml",filename)
+     });
+     return;
+   }
    if(!explorerTask)explorerTask=import("./asset-explorers.mjs").then(({initAssetExplorers})=>initAssetExplorers({container:assetHolder,copyText:(value)=>navigator.clipboard.writeText(value)}));
    const ex=await explorerTask;
    if(seq===assetOpenVersion&&dialog.open)await ex.open(kind);
- }catch(error){console.error(error);if(seq===assetOpenVersion){assetHolder.textContent="The catalog could not load. Try opening it again.";explorerTask=null}}
+ }catch(error){console.error(error);if(seq===assetOpenVersion){assetHolder.textContent="The catalog could not load. Try opening it again.";explorerTask=null;extraExplorerTask=null}}
 }
 get("open-icons").addEventListener("click",(event)=>openAsset("icons",event.currentTarget));
 get("open-emoji").addEventListener("click",(event)=>openAsset("emoji",event.currentTarget));
+get("open-characters").addEventListener("click",(event)=>openAsset("characters",event.currentTarget));
+get("open-backgrounds").addEventListener("click",(event)=>openAsset("backgrounds",event.currentTarget));
+get("open-background-panel").addEventListener("click",(event)=>openAsset("backgrounds",event.currentTarget));
 get("close-assets").addEventListener("click",()=>dialog.close());
 dialog.addEventListener("keydown",(event)=>{if(event.key==="Escape"){event.preventDefault();dialog.close()}});
 dialog.addEventListener("close",()=>{assetOpenVersion++;if(assetLauncher?.getClientRects().length)assetLauncher.focus();else exploreToggle.focus()});

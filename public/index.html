@@ -12,10 +12,10 @@
 <body>
 <header class="mast">
 <a class="brand" href="./" aria-label="UI Tools, home"><img src="./mark.svg" alt="" width="34" height="34"> UI Tools</a>
-<div class="work-actions"><button type="button" id="show-tools" aria-controls="tools-nav" aria-expanded="true">Design</button>
+<div class="work-actions"><button type="button" id="show-tools" aria-controls="tools-nav" aria-expanded="true">Design Tools</button>
 <button type="button" id="toggle-editor" aria-controls="editor" aria-expanded="true">Hide editor</button>
 <button type="button" id="expand-preview" aria-pressed="false">View full page</button>
-<div class="explore-control"><button type="button" id="toggle-explore" aria-controls="explore-menu" aria-expanded="false">Explore</button><div class="explore-options" id="explore-menu"><button type="button" id="open-icons">Icon Explorer</button><button type="button" id="open-emoji">Emoji Explorer</button></div></div><button type="button" id="jump-preview" aria-controls="live-view">Preview ↓</button><details class="sources-menu"><summary lang="en">Inspiration Sources</summary><div class="sources-pop"><ul>
+<div class="explore-control"><button type="button" id="toggle-explore" aria-controls="explore-menu" aria-expanded="false">Explore</button><div class="explore-options" id="explore-menu"><button type="button" id="open-icons">Icon Explorer</button><button type="button" id="open-emoji">Emoji Explorer</button><button type="button" id="open-characters">Character Explorer</button><button type="button" id="open-backgrounds">Background Explorer</button></div></div><button type="button" id="jump-preview" aria-controls="live-view">Preview ↓</button><details class="sources-menu"><summary lang="en">Inspiration Sources</summary><div class="sources-pop"><ul>
       <li><a href="https://it-tools.tech/">IT Tools</a><span>Navigation grouped by tool family.</span></li>
       <li><a href="https://pattern.monster/">Pattern Monster</a><span>Seamless patterns and SVG export.</span></li>
       <li><a href="https://heropatterns.com/">Hero Patterns</a><span>Vector backgrounds for the web.</span></li>
@@ -26,12 +26,12 @@
 </header>
 <main class="wrap"><h1 class="visually-hidden">UI Tools design studio</h1>
   <div class="studio">
-    <nav class="tabs" id="tools-nav" aria-label="Design settings"><strong class="rail-title">DESIGN</strong>
+    <nav class="tabs" id="tools-nav" aria-label="Design settings"><strong class="rail-title">DESIGN TOOLS</strong>
         <button type="button" data-panel="type" aria-pressed="true">Typography</button><button type="button" data-panel="colors" aria-pressed="false">Colors</button><button type="button" data-panel="patterns" aria-pressed="false">Backgrounds</button><button type="button" data-panel="parts" aria-pressed="false">Components &amp; blocks</button><button type="button" data-panel="motion" aria-pressed="false">Motion</button><button type="button" data-panel="layout" aria-pressed="false">Layout</button>
     </nav>
     <section class="settings" id="editor" aria-label="Editor">
       <div id="patterns" class="panel" hidden>
-        <h2>Backgrounds</h2><p>Choose a lightweight surface and test it behind real content.</p>
+        <h2>Backgrounds</h2><p>Choose a lightweight surface and test it behind real content.</p><button type="button" id="open-background-panel" class="background-explorer-launch">Explore patterns on their own ↗</button>
         <div class="mode-list" role="group" aria-label="Background tools"><button type="button" data-mode="bg-catalog" aria-controls="bg-catalog" aria-pressed="true">Library</button><button type="button" data-mode="bg-compare" aria-controls="bg-compare" aria-pressed="false">Compare</button><button type="button" data-mode="bg-guide" aria-controls="bg-guide" aria-pressed="false">Pattern guide</button></div><div class="mode-body" id="bg-catalog"><label for="search">Search patterns</label><input class="filter" id="search" type="search" placeholder="Linen, contours, waves…"><div class="swatches" id="swatches" role="group" aria-label="Patterns"></div><div class="pagination" aria-label="Pattern pages"><button type="button" id="prev">Previous</button><output id="results" aria-live="polite"></output><button type="button" id="next">Next</button></div>
         <label for="size">Size <output id="size-value" for="size"></output></label><input id="size" type="range" min="50" max="200" step="5" value="100">
         <label for="strength">Intensity <output id="strength-value" for="strength"></output></label><input id="strength" type="range" min="3" max="55" value="13"></div><div class="mode-body" id="bg-compare" hidden>
