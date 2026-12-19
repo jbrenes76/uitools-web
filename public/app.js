@@ -1,4 +1,4 @@
-import {patterns,fonts,palettes,preset,ratio,buttonText,tile,image,parts,sheet,motions,groups,contrastSummary,typeScale} from "./engine.mjs";
+import {patterns,fonts,palettes,preset,buttonText,tile,image,parts,sheet,motions,groups,contrastSummary,typeScale} from "./engine.mjs";
 const get=(id)=>document.getElementById(id);
 const defaults=()=>({pattern:"linen",size:100,strength:13,colors:preset("clay"),palette:"clay",theme:"light",font:"editorial",body:17,heading:54,leading:150,tracking:-4,weight:600,part:"button",radius:10,motion:"still",speed:250,width:62,frame:"fluid",gutter:32,spacing:16,align:"left",device:matchMedia("(max-width: 700px)").matches?"phone":"desktop",fontRoles:null});
 let s=defaults();
@@ -167,7 +167,7 @@ get("insert-part").addEventListener("click",()=>{
 });
 function render(){
  const c=s.colors[s.theme], v=get("preview"), baseFont=fonts[s.font], t=s.fontRoles??{};
- v.style.backgroundColor=c.paper;v.style.backgroundImage=image(s.pattern,c["tile-ink"]??c.ink,s.size,s.strength);
+ shell.style.backgroundColor=c.paper;v.style.backgroundColor=c.paper;v.style.backgroundImage=image(s.pattern,c["tile-ink"]??c.ink,s.size,s.strength);
  for(const [k,x] of Object.entries({...c,"button-text":buttonText(c.accent),font:t.fontBody??baseFont,"heading-font":t.fontHeading??baseFont,"inline-font":t.fontInline??baseFont,gutter:s.gutter+"px",spacing:s.spacing+"px","frame-max":frameLimits[s.frame],"content-align":s.align,body:s.body+"px",heading:s.heading+"px",leading:s.leading/100,tracking:s.tracking/100+"em",weight:s.weight,surface:c.surface??c.paper,radius:s.radius+"px", width:s.width+"ch", motion:motions[s.motion]||"none", speed:s.speed+"ms"}))v.style.setProperty("--"+k,x);
  if(sampleKind!==s.part){sample.innerHTML=piece(s.part,"muestra");sampleKind=s.part}
  for(const [k,x] of Object.entries({...c,surface:c.surface??c.paper,"button-text":buttonText(c.accent),radius:s.radius+"px"}))sample.style.setProperty("--"+k,x);
@@ -237,11 +237,18 @@ function loadColor(){
  return colorTask;
 }
 const dialog=get("asset-dialog"), assetHolder=get("asset-explorers");
-const exploreMenu=get("explore-menu"), exploreToggle=get("toggle-explore");
+const exploreMenu=get("explore-menu"), exploreToggle=get("toggle-explore"), sourceMenu=document.querySelector(".sources-menu");
 function setExplore(open){exploreMenu.dataset.open=String(open);exploreToggle.setAttribute("aria-expanded",String(open))}
-exploreToggle.addEventListener("click",()=>setExplore(exploreMenu.dataset.open!=="true"));
-document.addEventListener("pointerdown",event=>{if(!event.target.closest(".explore-control"))setExplore(false)});
-exploreToggle.addEventListener("keydown",event=>{if(event.key==="Escape")setExplore(false)});
+exploreToggle.addEventListener("click",()=>{sourceMenu.open=false;setExplore(exploreMenu.dataset.open!=="true")});
+sourceMenu.addEventListener("toggle",()=>{if(sourceMenu.open)setExplore(false)});
+document.addEventListener("pointerdown",event=>{
+ if(!event.target.closest(".explore-control"))setExplore(false);
+ if(!event.target.closest(".sources-menu"))sourceMenu.open=false;
+});
+sourceMenu.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&sourceMenu.open){sourceMenu.open=false;sourceMenu.querySelector("summary").focus()}
+});
+document.querySelector(".explore-control").addEventListener("keydown",event=>{if(event.key==="Escape"){setExplore(false);exploreToggle.focus()}});
 get("jump-preview").addEventListener("click",()=>{const el=get("live-view");el.scrollIntoView({block:"start"});el.tabIndex=-1;el.focus({preventScroll:true})});
 const mast=document.querySelector(".mast");
 new ResizeObserver(()=>document.body.style.setProperty("--studio-top",Math.ceil(mast.getBoundingClientRect().height+10)+"px")).observe(mast);
