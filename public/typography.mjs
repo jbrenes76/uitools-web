@@ -25,7 +25,11 @@ const PAIRS=[
  ["Quiet newsroom","Source Serif 4","Source Sans 3","Same as body","Two companion designs with a consistent tone. A good starting point for articles."],
  ["Modern product","Manrope","Inter","Same as body","Subtle contrast between a geometric heading and a neutral, highly legible body."],
  ["Technical notes","DM Sans","Inter","IBM Plex Mono","Keep code, numbers or small labels visually distinct with a monospaced third role."],
- ["One family, three roles","Inter","Inter","Same as body","The simplest system: use a different weight and size for each level rather than adding more families."],
+ ["One family, three roles","Inter","Inter","Same as body","Try a different weight and size for each level."],
+ ["Field journal","Lora","Figtree","Same as body","A warm serif and an open sans for field notes and travel writing."],
+ ["Developer handbook","Manrope","Source Sans 3","JetBrains Mono","A compact headline paired with readable text and distinct code samples."],
+ ["Book club","Merriweather","Lora","Same as body","A strong headline and a softer serif for long reads."],
+ ["Local edition","Georgia","System Sans","System Mono","A classic hierarchy using only fonts on this device."],
 ];
 const STYLE=`
 .tt-root{padding-bottom:.25rem}.tt-root .tt-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 .65rem}
@@ -89,6 +93,12 @@ function stackFor(font){
 function resolved(picks){
  const inline=picks.inline.same?picks.body:picks.inline;
  return {fontHeading:stackFor(picks.head),fontBody:stackFor(picks.body),fontInline:stackFor(inline),fontCssUrls:cssUrlsFor([picks.head,picks.body,inline])};
+}
+// The two surfaces share catalog metadata, pairing recipes and the export logic.
+export {CATEGORIES, SCRIPT_NAMES, ROLES, SYSTEM, SAME, PAIRS, stackFor, resolved};
+export async function fontLibrary(){
+ try {return {entries:[...SYSTEM,...await loadCatalog()],complete:true};}
+ catch {return {entries:[...SYSTEM,...rowsToEntries(STARTER)],complete:false};}
 }
 const build=(doc,tag,text,classes)=>{
  const n=doc.createElement(tag);if(text!=null)n.textContent=text;if(classes)n.className=classes;return n;
@@ -262,6 +272,19 @@ export function initTypography({container,onChange,scalePanel}){
  // does not load Google-hosted stylesheets or make third-party requests.
  setTab(tabName);
  return {
+  getActive(){return {...active}},
+  applySelection(picks,key="head"){
+   const available = new Map([...rowsToEntries(STARTER),...families,...SYSTEM].map(f=>[f.name,f]));
+   const selected = {};
+   for(const [k] of ROLES){
+    const name=picks[k]?.name;
+    selected[k]=k==="inline"&&name===SAME.name?SAME:available.get(name);
+    if(!selected[k])throw new TypeError("Unknown font selection");
+   }
+   staged=selected;role=ROLES.some(([k])=>k===key)?key:"head";rolePicker.value=role;
+   search.value="";cat.value="";script.value="";count=18;
+   setTab("search");commit();renderResults();
+  },
   reset({notify=false}={}){
    staged=defaults();active=defaults();needsRetry=false;role="head";rolePicker.value=role;search.value="";cat.value="";script.value="";count=18;
    syncFontLink("");specimen.hidden=true;specimen.removeAttribute("srcdoc");status.textContent="System fonts restored.";renderResults();renderPicks();

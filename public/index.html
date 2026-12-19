@@ -4,37 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Design the look of your website: lightweight patterns, colors, typography, and components. Preview before you copy.">
-<title>UI Tools · Design in context</title>
+<title>UI Tools: Composer</title>
 <link rel="icon" href="./mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./background-explorer.css">
+<link rel="stylesheet" href="./font-explorer.css">
+<link rel="stylesheet" href="./color-explorer.css">
+<link rel="stylesheet" href="./layout-explorer.css">
+<link rel="stylesheet" href="./motion-explorer.css">
+<link rel="stylesheet" href="./library-explorer.css">
+<link rel="stylesheet" href="./workspace.css">
 <script src="./app.js" type="module"></script>
 </head>
 <body>
-<header class="mast">
-<a class="brand" href="./" aria-label="UI Tools, home"><img src="./mark.svg" alt="" width="34" height="34"> UI Tools</a>
-<div class="work-actions"><button type="button" id="show-tools" aria-controls="tools-nav" aria-expanded="true">Design Tools</button>
-<button type="button" id="toggle-editor" aria-controls="editor" aria-expanded="true">Hide editor</button>
-<button type="button" id="expand-preview" aria-pressed="false">View full page</button>
-<div class="explore-control"><button type="button" id="toggle-explore" aria-controls="explore-menu" aria-expanded="false">Explore</button><div class="explore-options" id="explore-menu"><button type="button" id="open-icons">Icon Explorer</button><button type="button" id="open-emoji">Emoji Explorer</button><button type="button" id="open-characters">Character Explorer</button><button type="button" id="open-backgrounds">Background Explorer</button></div></div><button type="button" id="jump-preview" aria-controls="live-view">Preview ↓</button><details class="sources-menu"><summary lang="en">Inspiration Sources</summary><div class="sources-pop"><ul>
+<header class="tool-bar" id="workspace-bar">
+<h1><a class="tool-brand" href="./" data-room="composer" aria-label="UI Tools, open Composer"><img src="./mark.svg" alt="" width="33" height="33"><span>UI Tools: <span id="workspace-name">Composer</span></span></a></h1>
+<button id="all-tools" aria-controls="room-nav" aria-expanded="false" aria-label="Show all tools" type="button"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h4v4H3zM10 3h4v4h-4zM17 3h4v4h-4zM3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4z"/></svg></button><nav id="room-nav" aria-label="UI Tools">
+ <a href="./" data-room="composer" title="Composer" aria-label="Composer"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1ZM3 9h18M10 9v12"/></svg><span>Composer</span></a>
+ <a href="?explore=patterns" data-room="patterns" title="Pattern Explorer" aria-label="Pattern Explorer"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Patterns</span></a>
+ <a href="?explore=fonts" data-room="fonts" title="Font Explorer" aria-label="Font Explorer"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 9 4l6 15M5 14h8M17 11c3-3 6-1 5 3v5m0-5c-10 0-5 8 0 4"/></svg><span>Fonts</span></a>
+ <a href="?explore=colors" data-room="colors" title="Color Explorer" aria-label="Color Explorer"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0 0 18c3 0 3-2 2-3.5S14 14 17 14h1c5 0 4-11-6-11ZM6.8 12h.1M9 8h.1M13 7h.1M17 9h.1"/></svg><span>Colors</span></a>
+ <a href="?explore=layouts" data-room="layouts" title="Layout Explorer" aria-label="Layout Explorer"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h7v16H3zM14 4h7v7h-7zM14 15h7v5h-7z"/></svg><span>Layouts</span></a>
+ <a href="?explore=motion" data-room="motion" title="Motion Explorer" aria-label="Motion Explorer"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v16l12-8zM3 7h2M2 12h3M3 17h2"/></svg><span>Motion</span></a>
+ <a href="?explore=icons" data-room="icons" title="Icon Explorer" aria-label="Icon Explorer"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l5 8H7ZM3 14h7v7H3zM21.5 17.5a3.75 3.75 0 1 0-7.5 0 3.75 3.75 0 1 0 7.5 0Z"/></svg><span>Icons</span></a>
+ <a href="?explore=emoji" data-room="emoji" title="Emoji Explorer" aria-label="Emoji Explorer"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0ZM8.5 9v1M15.5 9v1M8 14q4 5 8 0"/></svg><span>Emoji</span></a>
+ <a href="?explore=characters" data-room="characters" title="Character Explorer" aria-label="Character Explorer"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20h-5v-3a7.4 7.4 0 1 0-4 0v3H5m0-2v2m14-2v2"/></svg><span>Characters</span></a>
+</nav>
+<details class="sources-menu"><summary title="Inspiration sources" aria-label="Inspiration sources"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg></summary><div class="sources-pop"><ul>
       <li><a href="https://it-tools.tech/">IT Tools</a><span>Navigation grouped by tool family.</span></li>
       <li><a href="https://pattern.monster/">Pattern Monster</a><span>Seamless patterns and SVG export.</span></li>
       <li><a href="https://heropatterns.com/">Hero Patterns</a><span>Vector backgrounds for the web.</span></li>
       <li><a href="https://www.magicpattern.design/tools/css-backgrounds">MagicPattern</a><span>Geometric backgrounds built with CSS.</span></li>
       <li><a href="https://uiverse.io/">Uiverse</a><span>Controls, cards, and buttons.</span></li>
       <li><a href="https://codepen.io/">CodePen</a><span>Design and motion experiments.</span></li>
-    </ul></div></details></div>
+    </ul></div></details>
 </header>
-<main class="wrap"><h1 class="visually-hidden">UI Tools design studio</h1>
+<main id="workspace">
+<div id="tool-panel" hidden></div>
+<div class="wrap" id="composer">
+  <div class="pane-bar">
+    <div role="group" aria-label="Visible panels">
+      <button type="button" id="show-tools" aria-controls="tools-nav" aria-expanded="true"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM9 4v16M6.5 8v.1M6.5 11v.1M6.5 14v.1"/></svg>Tools</button>
+      <button type="button" id="toggle-editor" aria-controls="editor" aria-expanded="true"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5m4 0h9M3 17h9m4 0h5M8 5h4v4H8zM12 15h4v4h-4z"/></svg>Editor</button>
+    </div>
+    <button type="button" id="jump-preview" aria-controls="live-view">Preview ↓</button>
+    <button type="button" id="expand-preview" aria-pressed="false"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg><span>Preview only</span></button>
+  </div>
   <div class="studio">
-    <nav class="tabs" id="tools-nav" aria-label="Design settings"><strong class="rail-title">DESIGN TOOLS</strong>
-        <button type="button" data-panel="type" aria-pressed="true">Typography</button><button type="button" data-panel="colors" aria-pressed="false">Colors</button><button type="button" data-panel="patterns" aria-pressed="false">Backgrounds</button><button type="button" data-panel="parts" aria-pressed="false">Components &amp; blocks</button><button type="button" data-panel="motion" aria-pressed="false">Motion</button><button type="button" data-panel="layout" aria-pressed="false">Layout</button>
+    <nav class="tabs" id="tools-nav" aria-label="Design settings"><strong class="rail-title">Design tools</strong>
+        <button type="button" data-panel="type" aria-pressed="true"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 9 4l6 15M5 14h8M17 11c3-3 6-1 5 3v5m0-5c-10 0-5 8 0 4"/></svg>Typography</button><button type="button" data-panel="colors" aria-pressed="false"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0 0 18c3 0 3-2 2-3.5S14 14 17 14h1c5 0 4-11-6-11ZM6.8 12h.1M9 8h.1M13 7h.1M17 9h.1"/></svg>Colors</button><button type="button" data-panel="patterns" aria-pressed="false"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Patterns</button><button type="button" data-panel="parts" aria-pressed="false"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>Components</button><button type="button" data-panel="motion" aria-pressed="false"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v16l12-8zM3 7h2M2 12h3M3 17h2"/></svg>Motion</button><button type="button" data-panel="layout" aria-pressed="false"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h7v16H3zM14 4h7v7h-7zM14 15h7v5h-7z"/></svg>Layout</button>
     </nav>
     <section class="settings" id="editor" aria-label="Editor">
       <div id="patterns" class="panel" hidden>
-        <h2>Backgrounds</h2>
+        <h2>Patterns</h2>
         <button type="button" id="open-background-panel" class="background-explorer-launch">
-          <span class="bg-launch-sample" aria-hidden="true"></span><span>Background Explorer <span aria-hidden="true">↗︎</span><small id="pattern-total"></small></span>
+          <span class="bg-launch-sample" aria-hidden="true"></span><span>Pattern Explorer <span aria-hidden="true">↗︎</span><small id="pattern-total"></small></span>
         </button>
         <div class="mode-list" role="group" aria-label="Background tools"><button type="button" data-mode="bg-catalog" aria-controls="bg-catalog" aria-pressed="true">Library</button><button type="button" data-mode="bg-compare" aria-controls="bg-compare" aria-pressed="false">Compare</button><button type="button" data-mode="bg-guide" aria-controls="bg-guide" aria-pressed="false">Pattern guide</button></div><div class="mode-body" id="bg-catalog"><label for="search">Search patterns</label><input class="filter" id="search" type="search" placeholder="Name or collection…"><div class="swatches" id="swatches" role="group" aria-label="Patterns"></div><div class="pagination" aria-label="Pattern pages"><button type="button" id="prev">Previous</button><output id="results" aria-live="polite"></output><button type="button" id="next">Next</button></div>
         <label for="size">Size <output id="size-value" for="size"></output></label><input id="size" type="range" min="50" max="200" step="5" value="100">
@@ -58,7 +82,7 @@
         <aside class="design-tip"><b>Start with three roles</b><p>Pick a surface, a readable text color, and one accent for action. Switch Light or Dark in the preview toolbar to edit that theme.</p></aside></div><div class="mode-body" id="colors-guide" hidden><div id="color-tools"></div></div><div class="mode-body" id="colors-check" hidden><h3>Contrast</h3><p id="contrast" class="contrast" aria-live="polite"></p><p id="surface-contrast" class="contrast"></p><p id="button-contrast" class="contrast"></p>
           <section class="decision-card" aria-labelledby="contrast-trial-label"><h3 id="contrast-trial-label">Try two colors</h3><p>Compare a pair without changing the page.</p>
           <div class="color-grid"><label for="trial-front">Text <input id="trial-front" type="color" value="#201c17"></label><label for="trial-back">Surface <input id="trial-back" type="color" value="#faf8f1"></label></div>
-          <p class="contrast-trial-sample" id="trial-sample">Good ideas need room.</p>
+          <p class="contrast-trial-sample" id="trial-sample">The road to Samaná.</p>
           <p class="contrast" id="trial-score" aria-live="polite"></p>
           <div class="mode-list compact"><button type="button" id="trial-current">Use active colors</button><button type="button" id="trial-apply">Apply this pair</button></div></section><aside class="design-tip"><b>What this checks</b><p>The ratios compare text with an opaque page or card surface and the chosen button label with its fill. They do not predict contrast over arbitrary photos or textures. <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">Read the WCAG contrast guidance</a>.</p></aside></div>
       </div>
@@ -105,12 +129,12 @@
       <output class="device-readout" id="device-readout" aria-live="polite"></output>
       <div class="preview-shell" id="preview-shell"><div class="preview" id="preview">
         <div class="demo">
-          <div class="demo-nav"><strong>North Studio</strong><span>Home&nbsp;&nbsp; · &nbsp;&nbsp;Notes</span></div>
+          <div class="demo-nav"><strong>Isla Press</strong><span>Journal &nbsp; · &nbsp; Places &nbsp; · &nbsp; About</span></div>
           <div class="demo-body">
-            <p class="demo-kicker">A SAMPLE PAGE</p>
-            <h2>Good ideas need room.</h2>
-            <p class="demo-copy">Lorem ipsum dolor sit amet, consectetur adipiscing elit. This preview lets you read a real paragraph, check a <span class="demo-inline">short inline label</span>, and compare the rhythm of headings, text and panels.</p>
-            <div class="demo-builtins"><div class="ui-block-grid"><article class="demo-card"><strong>Notes</strong><p>Short ideas worth keeping.</p></article><article class="demo-card"><strong>Projects</strong><p>A look at what’s in progress.</p></article></div><div class="ui-split"><div><h3>Design in context</h3><p>See how text, cards, and a graphic block work together.</p></div><div class="ui-art" aria-hidden="true"></div></div><div class="demo-field"><label for="sample-email">Subscribe to the newsletter</label><input type="email" id="sample-email" placeholder="name@example.com"></div></div><div id="component" class="canvas-components"></div>
+            <div class="demo-intro"><p class="demo-kicker">FIELD NOTES &nbsp; / &nbsp; No. 01</p>
+            <h2>The road to Samaná.</h2>
+            <p class="demo-copy">Leave Santo Domingo before sunrise. By the time you reach <span class="demo-inline">Los Haitises</span>, the hills are catching the first light and the roadside coffee is still hot.</p></div>
+            <div class="demo-builtins"><div class="ui-block-grid"><article class="demo-card"><strong>01 &nbsp; The coast</strong><p>Fishing boats at the edge of the bay.</p></article><article class="demo-card"><strong>02 &nbsp; The hills</strong><p>A footpath through the cacao trees.</p></article></div><div class="ui-split"><div><h3>A field guide to the peninsula</h3><p>Six stops between the mountains and the sea.</p></div><div class="ui-art" aria-hidden="true"></div></div><div class="demo-field"><label for="sample-email">Get the next field note</label><input type="email" id="sample-email" placeholder="name@example.com"></div></div><div id="component" class="canvas-components"></div>
           </div>
         </div>
       </div></div>
@@ -119,7 +143,7 @@
     </section>
   </div>
 
+</div>
 </main>
-
-<dialog class="asset-dialog" id="asset-dialog" aria-labelledby="asset-heading"><div class="asset-top"><h2 id="asset-heading">Asset Explorer</h2><button type="button" id="close-assets">Close</button></div><div id="asset-explorers"></div></dialog>
-</body></html>
+</body>
+</html>

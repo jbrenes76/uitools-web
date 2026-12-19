@@ -1,7 +1,7 @@
 // UI Tools: independent assets dialog, no runtime CDN or executable SVG.
 const SVG = "http://www.w3.org/2000/svg";
 const PAGE_SIZE = 32;
-const CATALOG_URLS = {
+export const CATALOG_URLS = {
   icons: new URL("./asset-catalogs/icons.json", import.meta.url),
   emoji: new URL("./asset-catalogs/emoji.json", import.meta.url),
 };
@@ -79,7 +79,7 @@ export function makeIconSvg(entry, {size=24,weight=2,decorative=true,notice=""} 
   const memo=notice?`\n<!--\n${String(notice).replaceAll("--","—")}\n-->\n`:"";
   return `<svg xmlns="${SVG}" width="${n}" height="${n}" viewBox="0 0 ${w} ${h}" ${attributes}>${memo}${geometry}</svg>`;
 }
-function previewIcon(entry, weight, size){
+export function previewIcon(entry, weight, size){
   const shell=document.createElementNS(SVG,"svg");
   const w=entry.width??24,h=entry.height??24;
   if(!Number.isFinite(w)||!Number.isFinite(h)||w<1||h<1||w>128||h>128) return null;
@@ -96,7 +96,7 @@ function previewIcon(entry, weight, size){
   }
   return shell;
 }
-function buildEntries(kind,data){
+export function buildEntries(kind,data){
   if(kind==="icons"){
     if(!Array.isArray(data?.items))throw new Error("Invalid icon catalog");
     const items=data.items.map(([name,body,aliases,feather,width,height])=>{

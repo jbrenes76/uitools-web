@@ -1,3 +1,4 @@
+import {layoutCSS} from "./layout-presets.mjs";
 import {graphicPatterns} from "./graphic-patterns.mjs";
 import {organicPatterns} from "./organic-patterns.mjs";
 import {materialPatterns} from "./material-patterns.mjs";
@@ -63,10 +64,57 @@ export function matchPatterns(keys, query){
  const words=normalize(query).split(/\s+/);
  return keys.filter(key=>words.every(word=>searchIndex.get(key).includes(word)));
 }
-export const motions={
- still:"", press:"scale(.965)", lift:"translateY(-4px)", tilt:"rotate(-2deg)", pulse:"scale(1.035)"
+// One motion token drives the Composer, the explorer, and standalone exports.
+// [name, collection, target transform, timing profile]
+export const motionCatalog = {
+  still: ["No motion", "Static", "none", "Still"],
+  lift: ["Lift", "Translate", "translateY(-4px)", "Ease"],
+  spring: ["Spring", "Spring", "scale(1.09)", "Spring"],
+  press: ["Press", "Press", "scale(.965)", "Snap"],
+  tilt: ["Tilt", "Rotate", "rotate(-2deg)", "Ease"],
+  forward: ["Step forward", "Translate", "translateX(7px)", "Glide"],
+  pulse: ["Gentle pulse", "Scale", "scale(1.035)", "Ease"],
+  pop: ["Pop up", "Spring", "translateY(-7px) scale(1.04)", "Elastic"],
+  pressDown: ["Push down", "Press", "translateY(3px)", "Snap"],
+  lean: ["Lean in", "Rotate", "translateX(4px) rotate(3deg)", "Glide"],
+  zoom: ["Zoom", "Scale", "scale(1.12)", "Glide"],
+  rise: ["Rise", "Translate", "translateY(-10px)", "Glide"],
+  recoil: ["Recoil", "Spring", "translateX(-8px)", "Elastic"],
+  pressSqueeze: ["Squeeze", "Press", "scale(1.04,.9)", "Snap"],
+  perspective: ["Turn", "Rotate", "perspective(350px) rotateY(22deg)", "Glide"],
+  compact: ["Contract", "Scale", "scale(.93)", "Ease"],
+  drift: ["Drift", "Translate", "translate(6px,-6px)", "Glide"],
+  twirl: ["Twist", "Spring", "rotate(-7deg) scale(1.04)", "Spring"],
+  pressRock: ["Rock", "Press", "rotate(3deg) scale(.96)", "Snap"],
+  fold: ["Hinge", "Rotate", "perspective(240px) rotateX(-26deg)", "Ease"],
+  wide: ["Stretch", "Scale", "scaleX(1.12)", "Glide"],
+  retreat: ["Step back", "Translate", "translateX(-6px)", "Ease"],
+  rubber: ["Rubber band", "Spring", "scale(.94,1.14)", "Elastic"],
+  pressInset: ["Sink", "Press", "translateY(2px) scale(.91)", "Ease"],
+  bank: ["Bank", "Rotate", "translateY(-4px) rotate(5deg)", "Glide"],
+  tall: ["Lengthen", "Scale", "scaleY(1.16)", "Ease"]
 };
-export const motionNames={still:"No motion",press:"Press",lift:"Lift",tilt:"Tilt",pulse:"Gentle pulse"};
+export const motions=Object.fromEntries(Object.entries(motionCatalog).map(([id,item])=>[id,id==="still"?"":item[2]]));
+export const motionNames=Object.fromEntries(Object.entries(motionCatalog).map(([id,item])=>[id,item[0]]));
+export const motionCurves={
+  Ease:[.25,.1,.25,1], Glide:[.22,1,.36,1], Spring:[.34,1.56,.64,1],
+  Elastic:[.5,-.45,.4,1.62], Snap:[.2,.85,.35,1], Still:[0,0,1,1]
+};
+export function motionTiming(id){
+  const curve=motionCurves[motionCatalog[id]?.[3]]??motionCurves.Ease;
+  return "cubic-bezier("+curve.join(", ")+")";
+}
+export function motionCSS(id,ms){
+  if(!Object.hasOwn(motionCatalog,id)||id==="still") return ".demo-button { transition: none; transform: none; }";
+  const speed=Number.isFinite(+ms)?Math.max(100,Math.min(650,Math.round(ms))):250;
+  const trigger=motionCatalog[id][1]==="Press"?":active":":is(:hover, :focus-visible)";
+  return [
+    "@media (prefers-reduced-motion: no-preference) {",
+    "  .demo-button { transition: transform "+speed+"ms "+motionTiming(id)+"; }",
+    "  .demo-button"+trigger+" { transform: "+motions[id]+"; }",
+    "}"
+  ].join("\n");
+}
 export const fonts={
 editorial:"Georgia, 'Times New Roman', serif",
 clean:"system-ui, sans-serif",
@@ -124,11 +172,23 @@ export function sheet(s){
  blocks.push("/* UI Tools · Add data-theme=\"dark\" to the container for dark mode. */");
  for(const theme of ["light","dark"]){
   const c=s.colors[theme];
-  blocks.push((theme==="light"?':root, [data-theme="light"]':'[data-theme="dark"]')+' {\n  --paper: '+c.paper+';\n  --ink: '+c.ink+';\n  --surface: '+(c.surface??c.paper)+';\n  --accent: '+c.accent+';\n  --button-text: '+buttonText(c.accent)+';\n  --ui-pattern: '+image(s.pattern,c["tile-ink"]??c.ink,s.size,s.strength)+';\n}');
+  blocks.push((theme==="light"?':root, [data-theme="light"]':'[data-theme="dark"]')+' {\n  --paper: '+c.paper+';\n  --ink: '+c.ink+';\n  --surface: '+(c.surface??c.paper)+';\n  --accent: '+c.accent+';\n  --button-text: '+buttonText(c.accent)+';\n  --tile-ink: '+(c["tile-ink"]??"color-mix(in srgb, var(--ink) 48%, var(--paper))")+';\n  --ui-pattern: '+image(s.pattern,c["tile-ink"]??c.ink,s.size,s.strength)+';\n}');
  }
  blocks.push('.ui-page {\n  min-height: 100vh;\n  background: var(--paper) var(--ui-pattern) repeat;\n  color: var(--ink);\n  font: '+s.body+'px/'+((s.leading??150)/100)+' '+body+';\n}\n.ui-panel { background: var(--surface); padding: 1rem; }\n.ui-page h1 { font-size: '+s.heading+'px; line-height: 1.05; letter-spacing: '+((s.tracking??-4)/100)+'em; font-weight: '+(s.weight??600)+'; }\n.demo-button, .demo-card, .demo-field input { border: 1px solid currentColor; border-radius: var(--radius, '+s.radius+'px); padding: .55em .8em; font: inherit; }\n.demo-button { background: var(--accent); color: var(--button-text); border-color: var(--accent); }\n.demo-card p { margin: .25em 0; }\n.demo-field label { display: block; }\n.demo-field input { color: inherit; background: transparent; max-width: 100%; }');
  blocks.push('.demo-card { background: var(--surface, var(--paper)); }\n.ui-block-grid, .ui-split { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.75rem; }\n.ui-art { min-height:6rem; border-radius:var(--radius, .6rem); background:repeating-linear-gradient(135deg,var(--accent) 0 2px,var(--surface,var(--paper)) 2px 15px); }');
  blocks.push('.ui-page, .ui-page * { box-sizing: border-box; }\n.ui-page { padding: min('+padding+'px,5vw); }\n.ui-panel { max-width: '+frame+'; margin-inline:auto; color:var(--ink); border-radius:12px; text-align:'+align+'; }\n.ui-page :is(h1,h2,h3) { font-family: '+heading+'; }\n.demo-inline,.demo-kicker,.demo-nav span { font-family:'+inline+'; }\n.demo-copy { max-width: '+s.width+'ch; margin-inline:'+(align==="center"?"auto":"0")+'; }\n.ui-block-grid,.ui-split,.demo-builtins,.canvas-components { gap:'+spacing+'px; }\n.demo-builtins,.canvas-components { display:grid; margin-block:1em; }\n.demo-nav { display:flex; justify-content:space-between; gap:.65em; flex-wrap:wrap; border-bottom:1px solid currentColor; padding-block:.5em; }\n.demo-inline { border:1px solid currentColor; border-radius:.3em; padding:.05em .25em; }\n.demo-field input { width:min(100%,24ch); }');
- if(s.motion!=="still") blocks.push('.demo-button { transition: transform '+s.speed+'ms ease; }\n@media (prefers-reduced-motion: no-preference) { .demo-button'+(s.motion==="press"?':active':':is(:hover, :focus-visible)')+' { transform: '+motions[s.motion]+'; } }');
+ blocks.push(`.ui-page { container-type:inline-size; }
+.ui-panel { padding:0; border:1px solid currentColor;overflow:hidden }
+.demo-nav { padding:.65em 1em; align-items:center; font-size:.78em }
+.demo-body { padding:clamp(18px,4cqi,42px);overflow-wrap:anywhere }
+.demo-body h1 {margin:.25em 0;font-size:clamp(1.4em,7cqi,${s.heading}px)}
+.demo-builtins .ui-art{overflow:hidden;position:relative;min-height:clamp(106px,17cqi,190px);background:var(--paper);--ce-paper:var(--paper);--ce-accent:var(--accent);--ce-ink:var(--ink);--ce-pattern:var(--tile-ink);--ce-surface:var(--surface)}
+.demo-builtins .ui-art svg{position:absolute;inset:0;width:100%;height:100%}
+.demo-builtins .ui-split>div:first-child{align-self:center}
+.demo-intro .demo-kicker{font-size:.72em;letter-spacing:.13em;font-weight:600;color:var(--ink);margin:0}
+.demo-nav strong{font-size:1.3em;letter-spacing:-.03em}
+`);
+ if(s.motion!=="still") blocks.push(motionCSS(s.motion,s.speed));
+ const layout=layoutCSS(s);if(layout)blocks.push(layout);
  return blocks.join('\n\n');
 }

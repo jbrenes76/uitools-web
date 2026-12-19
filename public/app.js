@@ -1,4 +1,6 @@
-import {patterns,patternKeys,matchPatterns,categoryOf,categories,fonts,palettes,preset,buttonText,tile,image,parts,sheet,motions,groups,contrastSummary,typeScale} from "./engine.mjs";
+import {art} from "./postcard.mjs";
+import {layoutCSS} from "./layout-presets.mjs";
+import {patterns,patternKeys,matchPatterns,categoryOf,categories,fonts,palettes,preset,buttonText,tile,image,parts,sheet,motions,motionNames,motionTiming,groups,contrastSummary,typeScale} from "./engine.mjs";
 const get=(id)=>document.getElementById(id);
 const defaults=()=>({pattern:"linen",size:100,strength:13,colors:preset("clay"),palette:"clay",theme:"light",font:"editorial",body:17,heading:54,leading:150,tracking:-4,weight:600,part:"button",radius:10,motion:"still",speed:250,width:62,frame:"fluid",gutter:32,spacing:16,align:"left",device:matchMedia("(max-width: 700px)").matches?"phone":"desktop",fontRoles:null});
 let s=defaults();
@@ -60,6 +62,7 @@ get("next").addEventListener("click",()=>{page++;refreshCatalog()});
 const sizes={desktop:1120,tablet:768,phone:390};
 const frameLimits={fluid:"100%",contained:"960px",narrow:"680px"};
 const canvas=get("preview"), shell=get("preview-shell");
+canvas.querySelector(".demo-builtins .ui-art").innerHTML=art;
 let fitFrame=0;
 function fitPreview(){
  if(fitFrame)cancelAnimationFrame(fitFrame);
@@ -75,7 +78,8 @@ function fitPreview(){
 }
 const resizePreview=new ResizeObserver(fitPreview);
 resizePreview.observe(canvas);resizePreview.observe(shell);
-for(const b of document.querySelectorAll("[data-device]"))b.addEventListener("click",()=>{s.device=b.dataset.device;render()});
+for(const b of document.querySelectorAll("#composer [data-device]"))b.addEventListener("click",()=>{s.device=b.dataset.device;render()});
+get("motion-choice").replaceChildren(...Object.entries(motionNames).map(([k,v])=>new Option(v,k)));
 get("motion-choice").addEventListener("change",()=>{s.motion=get("motion-choice").value;render()});
 for(const [key,[label,paper,ink,accent]] of Object.entries(palettes))make(get("palettes"),key,label,"linear-gradient(90deg,"+paper+" 33%,"+ink+" 33% 66%,"+accent+" 66%)",false).addEventListener("click",()=>{s.palette=key;s.colors=preset(key);render()});
 const aliases={fondos:"backgrounds",colores:"colors",tipografia:"typography",componentes:"components",animacion:"motion",composicion:"layout"};
@@ -89,9 +93,10 @@ function viewLayout(){
  get("tools-nav").hidden=!navOpen||expanded;get("editor").hidden=!editorOpen||expanded;
  get("show-tools").setAttribute("aria-expanded",String(navOpen&&!expanded));
  get("toggle-editor").setAttribute("aria-expanded",String(editorOpen&&!expanded));
- get("toggle-editor").textContent=editorOpen?"Hide editor":"Show editor";
+ get("toggle-editor").title=editorOpen?"Hide editor":"Show editor";
+ get("show-tools").title=navOpen?"Hide design tools":"Show design tools";
  get("expand-preview").setAttribute("aria-pressed",String(expanded));
- get("expand-preview").textContent=expanded?"Back to studio":"View full page";
+ get("expand-preview").querySelector("span").textContent=expanded?"Restore panels":"Preview only";
  get("show-tools").hidden=expanded;get("toggle-editor").hidden=expanded;fitPreview();
 }
 function togglePatternPreview(enabled){
@@ -104,27 +109,25 @@ get("pattern-only").addEventListener("click",()=>togglePatternPreview(!get("live
 function selectTool(slug){
  if(Object.hasOwn(aliases,slug))slug=aliases[slug];
  const key=Object.hasOwn(routes,slug)?slug:"typography",[panel,title,desc]=routes[key];
- for(const tab of document.querySelectorAll("[data-panel]")){const selected=tab.dataset.panel===panel;tab.setAttribute("aria-pressed",String(selected));get(tab.dataset.panel).hidden=!selected}
+ for(const tab of document.querySelectorAll("#composer [data-panel]")){const selected=tab.dataset.panel===panel;tab.setAttribute("aria-pressed",String(selected));get(tab.dataset.panel).hidden=!selected}
  get("pattern-only").hidden=key!=="backgrounds";
  if(key!=="backgrounds")togglePatternPreview(false);
- document.title=title+" · UI Tools";get("editor").setAttribute("aria-label",title+": settings");
+ get("editor").setAttribute("aria-label",title+": settings");
  if(key==="typography")queueMicrotask(loadTypography);
 }
-for(const b of document.querySelectorAll("[data-panel]"))b.addEventListener("click",()=>{
+for(const b of document.querySelectorAll("#composer [data-panel]"))b.addEventListener("click",()=>{
  const slug=Object.keys(routes).find(k=>routes[k][0]===b.dataset.panel),url=new URL(location.href);url.searchParams.delete("herramienta");url.searchParams.set("tool",slug);url.hash="";
  if(url.href!==location.href)history.pushState(null,"",url);
  editorOpen=true;if(matchMedia("(max-width: 700px)").matches)navOpen=false;
- selectTool(slug);viewLayout();
+ selectTool(slug);viewLayout();get("editor").scrollTop=0;get("composer").scrollTop=0;
  if(!navOpen){const heading=get(routes[slug][0]).querySelector("h2");heading.tabIndex=-1;heading.focus({preventScroll:true})}
 });
-function fromUrl(){const url=new URL(location.href);selectTool(url.searchParams.get("tool")||url.searchParams.get("herramienta")||url.hash.slice(1))}
-addEventListener("popstate",fromUrl);addEventListener("hashchange",fromUrl);fromUrl();viewLayout();
-get("show-tools").addEventListener("click",()=>{navOpen=!navOpen;viewLayout()});
-get("toggle-editor").addEventListener("click",()=>{editorOpen=!editorOpen;viewLayout()});
-get("expand-preview").addEventListener("click",()=>{expanded=!expanded;viewLayout()});
-for(const b of document.querySelectorAll("[data-theme]"))b.addEventListener("click",()=>{s.theme=b.dataset.theme;render()});
+get("show-tools").addEventListener("click",()=>{navOpen=!navOpen;viewLayout();composer.scrollTop=0});
+get("toggle-editor").addEventListener("click",()=>{editorOpen=!editorOpen;viewLayout();composer.scrollTop=0});
+get("expand-preview").addEventListener("click",()=>{expanded=!expanded;viewLayout();composer.scrollTop=0});
+for(const b of document.querySelectorAll("#composer [data-theme]"))b.addEventListener("click",()=>{s.theme=b.dataset.theme;render()});
 const pagePresets={editorial:{frame:"narrow",width:58,gutter:30,spacing:20,align:"left"},landing:{frame:"fluid",width:68,gutter:42,spacing:26,align:"center"},compact:{frame:"contained",width:64,gutter:16,spacing:10,align:"left"}};
-for(const b of document.querySelectorAll("[data-layout-preset]"))b.addEventListener("click",()=>{Object.assign(s,pagePresets[b.dataset.layoutPreset]);render()});
+for(const b of document.querySelectorAll("[data-layout-preset]"))b.addEventListener("click",()=>{s.layoutId="";Object.assign(s,pagePresets[b.dataset.layoutPreset]);render()});
 function drawTrial(){
  const front=get("trial-front").value, back=get("trial-back").value, el=get("trial-sample");
  if(!/^#[a-f0-9]{6}$/i.test(front)||!/^#[a-f0-9]{6}$/i.test(back))return;
@@ -181,8 +184,12 @@ get("insert-part").addEventListener("click",()=>{
  if(inserted.length>=12){get("insert-status").textContent="You can preview up to 12 inserted elements at a time.";return}
  inserted.push({kind:s.part,id:nextId++,radius:s.radius});drawCanvas();get("insert-status").textContent="Element inserted.";
 });
+const layoutStyle=document.createElement("style");document.head.append(layoutStyle);
 function render(){
+ const layoutRules=layoutCSS(s,"#preview");
+ if(layoutRules!==layoutStyle.textContent)layoutStyle.textContent=layoutRules;
  const c=s.colors[s.theme], v=get("preview"), baseFont=fonts[s.font], t=s.fontRoles??{};
+ v.style.setProperty("--tile-ink",c["tile-ink"]??"color-mix(in srgb, var(--ink) 48%, var(--paper))");
  shell.style.backgroundColor=c.paper;v.style.backgroundColor=c.paper;v.style.backgroundImage=image(s.pattern,c["tile-ink"]??c.ink,s.size,s.strength);
  for(const [k,x] of Object.entries({...c,"button-text":buttonText(c.accent),font:t.fontBody??baseFont,"heading-font":t.fontHeading??baseFont,"inline-font":t.fontInline??baseFont,gutter:s.gutter+"px",spacing:s.spacing+"px","frame-max":frameLimits[s.frame],"content-align":s.align,body:s.body+"px",heading:s.heading+"px",leading:s.leading/100,tracking:s.tracking/100+"em",weight:s.weight,surface:c.surface??c.paper,radius:s.radius+"px", width:s.width+"ch", motion:motions[s.motion]||"none", speed:s.speed+"ms"}))v.style.setProperty("--"+k,x);
  if(sampleKind!==s.part){sample.innerHTML=piece(s.part,"muestra");sampleKind=s.part}
@@ -191,13 +198,13 @@ function render(){
  for(const [id,[key,unit]] of Object.entries(ranges)){get(id).value=s[key];get(id+"-value").textContent=s[key]+unit}
  if(hasBlock())get("block-part").value=s.part;else get("part").value=s.part;
  get("frame").value=s.frame;get("align").value=s.align;get("motion-choice").value=s.motion;
- v.style.width=sizes[s.device]+"px";v.dataset.viewport=s.device;v.dataset.align=s.align;
+ shell.style.setProperty("--canvas-width",sizes[s.device]+"px");v.style.width=sizes[s.device]+"px";v.dataset.viewport=s.device;v.dataset.align=s.align;
  const motionDemo=get("motion-demo");
- for(const n of [v,motionDemo])n.dataset.motion=s.motion;
+ for(const n of [v,motionDemo]){n.dataset.motion=s.motion;n.style.setProperty("--motion-ease",motionTiming(s.motion))}
  for(const [k,x] of Object.entries({...c,"button-text":buttonText(c.accent),radius:s.radius+"px",motion:motions[s.motion]||"none",speed:s.speed+"ms"}))motionDemo.style.setProperty("--"+k,x);
- for(const b of document.querySelectorAll("[data-device]"))b.setAttribute("aria-pressed",String(b.dataset.device===s.device));
+ for(const b of document.querySelectorAll("#composer [data-device]"))b.setAttribute("aria-pressed",String(b.dataset.device===s.device));
  fitPreview();drawTypeScale();if(!get("bg-compare").hidden)drawPatternComparison();
- for(const b of document.querySelectorAll("[data-theme]"))b.setAttribute("aria-pressed",String(b.dataset.theme===s.theme));
+ for(const b of document.querySelectorAll("#composer [data-theme]"))b.setAttribute("aria-pressed",String(b.dataset.theme===s.theme));
  for(const [id,key] of [["swatches",s.pattern],["palettes",s.palette]])for(const b of get(id).querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.choice===key));
  get("contrast").textContent="Text on page: "+contrastSummary(c.paper,c.ink);
  get("surface-contrast").textContent="Cards: "+contrastSummary(c.surface??c.paper,c.ink);
@@ -252,74 +259,117 @@ function loadColor(){
  })).catch((error)=>{console.error(error);get("color-tools").textContent="Color wheel could not load.";colorTask=null});
  return colorTask;
 }
-const dialog=get("asset-dialog"), assetHolder=get("asset-explorers");
-const exploreMenu=get("explore-menu"), exploreToggle=get("toggle-explore"), sourceMenu=document.querySelector(".sources-menu");
-function setExplore(open){exploreMenu.dataset.open=String(open);exploreToggle.setAttribute("aria-expanded",String(open))}
-exploreToggle.addEventListener("click",()=>{sourceMenu.open=false;setExplore(exploreMenu.dataset.open!=="true")});
-sourceMenu.addEventListener("toggle",()=>{if(sourceMenu.open)setExplore(false)});
-document.addEventListener("pointerdown",event=>{
- if(!event.target.closest(".explore-control"))setExplore(false);
- if(!event.target.closest(".sources-menu"))sourceMenu.open=false;
-});
-sourceMenu.addEventListener("keydown",event=>{
- if(event.key==="Escape"&&sourceMenu.open){sourceMenu.open=false;sourceMenu.querySelector("summary").focus()}
-});
-document.querySelector(".explore-control").addEventListener("keydown",event=>{if(event.key==="Escape"){setExplore(false);exploreToggle.focus()}});
-get("jump-preview").addEventListener("click",()=>{const el=get("live-view");el.scrollIntoView({block:"start"});el.tabIndex=-1;el.focus({preventScroll:true})});
-const mast=document.querySelector(".mast");
-new ResizeObserver(()=>document.body.style.setProperty("--studio-top",Math.ceil(mast.getBoundingClientRect().height+10)+"px")).observe(mast);
-let explorerTask, extraExplorerTask, assetOpenVersion=0, assetLauncher=null;
-async function openAsset(kind,launcher){
- const seq=++assetOpenVersion;assetLauncher=launcher;
- setExplore(false);
- dialog.classList.toggle("bg-open",kind==="backgrounds");
- get("close-assets").textContent=kind==="backgrounds"?"Back to studio":"Close";
- get("asset-heading").textContent=({icons:"Icon Explorer",emoji:"Emoji Explorer",characters:"Character Explorer",backgrounds:"Background Explorer"})[kind];
- if(!dialog.open)dialog.showModal();
- dialog.scrollTop=0;
- assetHolder.textContent="Loading the explorer…";
- try{
-   if(kind==="characters"||kind==="backgrounds"){
-     if(!extraExplorerTask)extraExplorerTask=import("./explorer-additions.mjs");
-     const extra=await extraExplorerTask;
-     if(seq!==assetOpenVersion||!dialog.open)return;
-     if(kind==="characters")extra.openCharacterExplorer(assetHolder,s.fontRoles?.fontInline??fonts[s.font]);
-     else extra.openBackgroundExplorer(assetHolder,{
-       colors:s.colors,theme:s.theme,pattern:s.pattern,size:s.size,strength:s.strength,
-       onApply:(pattern,size,strength,theme,paper,ink)=>{
-         Object.assign(s,{pattern,size,strength,theme});
-         const c=s.colors[theme];
-         if(c.paper!==paper||ink!==(c["tile-ink"]??c.ink)){
-           // Keep the studio's existing text panel legible, even on a dark new background.
-           if(c.paper!==paper)c.surface??=c.paper;
-           c.paper=paper;c["tile-ink"]=ink;s.palette="";
-         }
-         get("search").value="";page=Math.floor(groupKeys.indexOf(pattern)/pageSize);
-         refreshCatalog();render();status.textContent=patterns[pattern][0]+" applied to the live page.";dialog.close();
-       },
-       onDownload:(value,filename)=>downloadFile(value,"image/svg+xml",filename)
-     });
-     return;
-   }
-   if(!explorerTask)explorerTask=import("./asset-explorers.mjs").then(({initAssetExplorers})=>initAssetExplorers({container:assetHolder,copyText:(value)=>navigator.clipboard.writeText(value)}));
-   const ex=await explorerTask;
-   if(seq===assetOpenVersion&&dialog.open)await ex.open(kind);
- }catch(error){console.error(error);if(seq===assetOpenVersion){assetHolder.textContent="The catalog could not load. Try opening it again.";explorerTask=null;extraExplorerTask=null}}
+// The Composer stays mounted so the design, panel controls and inserts survive navigation.
+const composer=get("composer"), panel=get("tool-panel"), toolbar=get("workspace-bar");
+const links=[...get("room-nav").querySelectorAll("a")];
+const sourceMenu=toolbar.querySelector(".sources-menu"), toolMenu=get("all-tools");
+const roomNames=new Map(links.map(link=>[link.dataset.room,link.title]));
+const roomAliases={backgrounds:"patterns",layout:"layouts",typography:"fonts",animations:"motion"};
+let currentRoom, revision=0, dispose;
+function toggleMenu(open){
+ toolMenu.setAttribute("aria-expanded",String(open));
+ toolMenu.setAttribute("aria-label",open?"Close tools":"Show all tools");
+ if(open)sourceMenu.open=false;
 }
-get("open-icons").addEventListener("click",(event)=>openAsset("icons",event.currentTarget));
-get("open-emoji").addEventListener("click",(event)=>openAsset("emoji",event.currentTarget));
-get("open-characters").addEventListener("click",(event)=>openAsset("characters",event.currentTarget));
-get("open-backgrounds").addEventListener("click",(event)=>openAsset("backgrounds",event.currentTarget));
-get("open-background-panel").addEventListener("click",(event)=>openAsset("backgrounds",event.currentTarget));
-get("close-assets").addEventListener("click",()=>dialog.close());
-dialog.addEventListener("keydown",(event)=>{if(event.key==="Escape"&&!event.defaultPrevented){event.preventDefault();dialog.close()}});
-dialog.addEventListener("close",()=>{assetOpenVersion++;
- if(dialog.classList.contains("bg-open")){
-  dialog.classList.remove("bg-open");
-  assetHolder.replaceChildren();
-  const url=new URL(location.href);
-  if(url.searchParams.get("explore")==="patterns"){url.searchParams.delete("explore");history.replaceState(null,"",url)}
+toolMenu.addEventListener("click",()=>toggleMenu(toolMenu.getAttribute("aria-expanded")!=="true"));
+sourceMenu.addEventListener("toggle",()=>{if(sourceMenu.open)toggleMenu(false)});
+document.addEventListener("pointerdown",e=>{
+ if(!sourceMenu.contains(e.target))sourceMenu.open=false;
+ if(!toolbar.contains(e.target))toggleMenu(false);
+});
+document.addEventListener("focusin",e=>{
+ if(!toolbar.contains(e.target)){toggleMenu(false);sourceMenu.open=false}
+});
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Escape"||e.defaultPrevented)return;
+ if(sourceMenu.open){sourceMenu.open=false;sourceMenu.querySelector("summary").focus()}
+ else if(toolMenu.getAttribute("aria-expanded")==="true"){toggleMenu(false);toolMenu.focus()}
+ else if(currentRoom==="composer"&&expanded){expanded=false;viewLayout();get("expand-preview").focus()}
+});
+get("jump-preview").addEventListener("click",()=>{
+ const el=get("live-view");el.scrollIntoView({block:"start"});el.tabIndex=-1;el.focus({preventScroll:true});
+});
+function navigate(room,tool){
+ const url=new URL(location.href);
+ if(room==="composer")url.searchParams.delete("explore");else url.searchParams.set("explore",room);
+ if(tool){url.searchParams.set("tool",tool);url.searchParams.delete("herramienta");url.hash=""}
+ if(url.href!==location.href)history.pushState(null,"",url);
+ fromUrl();
+}
+toolbar.addEventListener("click",e=>{
+ const link=e.target.closest("a[data-room]");
+ if(!link||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.button!==0)return;
+ e.preventDefault();navigate(link.dataset.room);
+});
+get("open-background-panel").addEventListener("click",()=>navigate("patterns"));
+function applyChoice(tool,description){
+ expanded=false;editorOpen=true;
+ togglePatternPreview(false);
+ render();navigate("composer",tool);
+ get("editor").scrollTop=0;composer.scrollTop=0;
+ const title=get(routes[tool][0]).querySelector("h2");
+ title.tabIndex=-1;title.focus({preventScroll:true});
+ status.textContent=description+" applied.";
+}
+function applyPattern(pattern,size,strength,theme,paper,ink){
+ Object.assign(s,{pattern,size,strength,theme});
+ const c=s.colors[theme];
+ if(c.paper!==paper||ink!==(c["tile-ink"]??c.ink)){
+  if(c.paper!==paper)c.surface??=c.paper;
+  c.paper=paper;c["tile-ink"]=ink;s.palette="";
  }
- if(assetLauncher?.getClientRects().length)assetLauncher.focus();else exploreToggle.focus()});
-
-if(new URL(location.href).searchParams.get("explore")==="patterns")openAsset("backgrounds",get("open-background-panel"));
+ get("search").value="";page=Math.floor(groupKeys.indexOf(pattern)/pageSize);refreshCatalog();
+ applyChoice("backgrounds",patterns[pattern][0]);
+}
+const mounts={
+ patterns:async()=>{const {openBackgroundExplorer}=await import("./background-explorer.mjs");
+  return root=>openBackgroundExplorer(root,{...structuredClone(s),onApply:applyPattern,onDownload:(svg,file)=>downloadFile(svg,"image/svg+xml",file)})},
+ fonts:async()=>{const [{mountFontExplorer}]=await Promise.all([import("./font-explorer.mjs"),loadTypography()]);
+  if(!typography)throw Error("Could not initialize the font library");
+  return root=>mountFontExplorer(root,{typography,onApply:()=>applyChoice("typography","Typography")})},
+ colors:async()=>{const {mountColorExplorer}=await import("./color-explorer.mjs");
+  return root=>mountColorExplorer(root,{colors:structuredClone(s.colors),theme:s.theme,onApply:(colors,theme)=>{
+   Object.assign(s,{colors:structuredClone(colors),theme,palette:""});applyChoice("colors","Palette");
+  }})},
+ layouts:async()=>{const {mountLayoutExplorer}=await import("./layout-explorer.mjs");
+  return root=>mountLayoutExplorer(root,{state:structuredClone(s),onApply:values=>{Object.assign(s,values);applyChoice("layout","Layout")}})},
+ motion:async()=>{const {mountMotionExplorer}=await import("./motion-explorer.mjs");
+  return root=>mountMotionExplorer(root,{state:structuredClone(s),onApply:values=>{Object.assign(s,values);applyChoice("motion","Motion")}})},
+ library:async kind=>{const {mountLibraryExplorer}=await import("./library-explorer.mjs");
+  return root=>mountLibraryExplorer(root,{kind,font:s.fontRoles?.fontInline??fonts[s.font]})}
+};
+async function fromUrl(){
+ const url=new URL(location.href), slug=url.searchParams.get("explore");
+ const key=Object.hasOwn(roomAliases,slug)?roomAliases[slug]:slug;
+ const room=roomNames.has(key)?key:"composer", name=roomNames.get(room);
+ const tool=url.searchParams.get("tool")||url.searchParams.get("herramienta")||url.hash.slice(1);
+ const switching=currentRoom!==room;
+ toggleMenu(false);sourceMenu.open=false;
+ get("workspace-name").textContent=name;document.title="UI Tools: "+name;
+ for(const link of links){
+  if(link.dataset.room===room)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+ }
+ if(!switching&&room!=="composer")return;
+ if(toolMenu.getClientRects().length&&get("room-nav").contains(document.activeElement))toolMenu.focus();
+ const version=++revision;
+ if(typeof dispose==="function")dispose();
+ dispose=null;currentRoom=room;
+ composer.hidden=room!=="composer";panel.hidden=!composer.hidden;
+ panel.replaceChildren();panel.className=room==="patterns"?"bg-open":"";
+ panel.setAttribute("aria-label",name);panel.setAttribute("role","region");
+ if(!composer.hidden){selectTool(tool);viewLayout();return}
+ panel.innerHTML='<div class="loading-room" role="status">Opening '+name+'…</div>';
+ try{
+  const mount=await (mounts[room]??mounts.library)(room);
+  if(version!==revision)return;
+  panel.replaceChildren();const release=await mount(panel);
+  if(version===revision)dispose=release;
+  else if(typeof release==="function")release();
+ }catch(err){
+  if(version!==revision)return;
+  console.error(err);currentRoom=undefined;
+  panel.innerHTML='<div class="loading-room" role="alert">This explorer could not load. <button type="button">Try again</button></div>';
+  panel.querySelector("button").onclick=fromUrl;
+ }
+}
+addEventListener("popstate",fromUrl);addEventListener("hashchange",fromUrl);fromUrl();

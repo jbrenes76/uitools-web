@@ -72,12 +72,12 @@ const template=`
  <button type="button" class="bg-stage" data-do="expand" aria-label="Expand pattern preview"></button>
  <div class="bg-meta"><div><h3></h3><small></small></div>${saveButton()}${action("tune","Customize pattern","Tune","<span>Edit</span>")}</div>
  <div class="bg-adjust">
-  <div class="bg-tones"><span>Colors</span><select aria-label="Color preset"><option value="art">Original</option><option value="light">Studio light</option><option value="dark">Studio dark</option><option value="custom" hidden>Custom</option></select></div>
+  <div class="bg-tones"><span>Colors</span><select aria-label="Color preset"><option value="art">Original</option><option value="light">Composer light</option><option value="dark">Composer dark</option><option value="custom" hidden>Custom</option></select></div>
   <div class="bg-inks">${colorInput("paper","Background")}${action("swap","Swap colors","Swap")}${colorInput("ink","Pattern")}</div>
   <div class="bg-sliders">${slider("size","Scale",50,200,5)}${slider("strength","Intensity",3,100,1)}</div>
  </div>
  <div class="bg-exports">${action("copy","Copy CSS","Code","Copy CSS")}${action("svg","Download SVG","Download","<span>Download SVG</span>")}
- <button type="button" data-do="apply">Apply to studio ${icon("Arrow")}</button></div>
+ <button type="button" data-do="apply">Apply to Composer ${icon("Arrow")}</button></div>
  <div class="bg-alert" role="status" hidden></div>
  <div class="bg-fallback" hidden><label>Copy this CSS<textarea readonly rows="3"></textarea></label><button type="button" data-do="done">Done</button></div>
 </aside>
@@ -90,7 +90,7 @@ export function openBackgroundExplorer(holder,{colors,theme,pattern,size,strengt
  root.className="bg-workspace";
  root.innerHTML=template;
  holder.replaceChildren(root);
- const dialog=root.closest("dialog"),$=selector=>root.querySelector(selector),$$=selector=>root.querySelectorAll(selector);
+ const toolbar=document.getElementById("workspace-bar"),$=selector=>root.querySelector(selector),$$=selector=>root.querySelectorAll(selector);
  const grid=$(".bg-results"),scroll=$(".bg-scroll"),search=$('[type="search"]'),order=$(".bg-sort select");
  const collection=$(".bg-mobile-cats select"),mode=$(".bg-tones select"),paper=$("#bg-paper"),ink=$("#bg-ink");
  const scale=$("#bg-size"),power=$("#bg-strength"),focus=$(".bg-focus"),more=$('[data-do="more"]');
@@ -213,7 +213,7 @@ export function openBackgroundExplorer(holder,{colors,theme,pattern,size,strengt
  function expand(open){
   focus.hidden=!open;$(".bg-dock").hidden=false;
   if(open)lastFocus=document.activeElement;
-  for(const el of [dialog.querySelector(".asset-top"),...root.children])if(el!==focus)el.inert=open;
+  for(const el of [toolbar,...root.children])if(el!==focus)el.inert=open;
   if(open)focus.querySelector('[data-do="exit"]').focus({preventScroll:true});
   else lastFocus?.focus({preventScroll:true});
  }
@@ -274,9 +274,9 @@ export function openBackgroundExplorer(holder,{colors,theme,pattern,size,strengt
   else return;
   event.preventDefault();
  };
- dialog.addEventListener("keydown",keys,true);
- dialog.addEventListener("close",()=>{dialog.removeEventListener("keydown",keys,true);dialog.querySelector(".asset-top").inert=false;clearTimeout(timer)},{once:true});
+ root.addEventListener("keydown",keys,true);
  mode.value=starter?"art":theme;scale.value=size;power.value=starter?85:strength;
  draw();choose(selected,true);
  root.tabIndex=-1;root.focus({preventScroll:true});
+ return ()=>{toolbar.inert=false;clearTimeout(timer)};
 }
